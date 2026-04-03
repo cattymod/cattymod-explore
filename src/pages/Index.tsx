@@ -1,16 +1,60 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useMemo, useCallback } from "react";
+import { Search } from "lucide-react";
+import Header from "@/components/Header";
+import ProjectCard from "@/components/ProjectCard";
+import { getProjects, toggleLike } from "@/lib/projects";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const Index = () => {
+  const [projects, setProjects] = useState(getProjects);
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return projects;
+    const q = search.toLowerCase();
+    return projects.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+    );
+  }, [projects, search]);
+
+  const handleToggleLike = useCallback((id: string) => {
+    const updated = toggleLike(id);
+    setProjects(updated);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="container max-w-5xl mx-auto px-4 py-6">
+        <div className="relative max-w-md mx-auto mb-8">
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search projects..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+          />
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground text-lg font-semibold">
+              {projects.length === 0 ? "No projects yet!" : "No projects found."}
+            </p>
+            {projects.length === 0 && (
+              <p className="text-muted-foreground text-sm mt-2">Projects shared to CattyMod will appear here.</p>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {filtered.map((p) => (
+              <ProjectCard key={p.id} project={p} onToggleLike={handleToggleLike} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
