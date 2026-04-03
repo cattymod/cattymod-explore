@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Heart } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import DownloadModal from "./DownloadModal";
+import ProjectDetailModal from "./ProjectDetailModal";
 
 interface Props {
   project: Project;
@@ -9,7 +10,8 @@ interface Props {
 }
 
 const ProjectCard = ({ project, onToggleLike }: Props) => {
-  const [showModal, setShowModal] = useState(false);
+  const [showDownload, setShowDownload] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
 
   const handleLike = (e: React.MouseEvent) => {
@@ -19,10 +21,22 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
     setTimeout(() => setAnimating(false), 300);
   };
 
+  const handleCardClick = () => {
+    setShowDetail(true);
+  };
+
+  const handleThumbnailClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowDownload(true);
+  };
+
   return (
     <>
-      <div className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow cursor-pointer">
-        <div className="aspect-square overflow-hidden" onClick={() => setShowModal(true)}>
+      <div
+        className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow cursor-pointer"
+        onClick={handleCardClick}
+      >
+        <div className="aspect-square overflow-hidden" onClick={handleThumbnailClick}>
           <img
             src={project.thumbnail_url}
             alt={project.name}
@@ -55,8 +69,21 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           </div>
         </div>
       </div>
-      {showModal && (
-        <DownloadModal project={project} onClose={() => setShowModal(false)} />
+      {showDownload && (
+        <DownloadModal project={project} onClose={() => setShowDownload(false)} />
+      )}
+      {showDetail && (
+        <ProjectDetailModal
+          project={project}
+          onClose={() => setShowDetail(false)}
+          onToggleLike={onToggleLike}
+          onDownload={() => {
+            const a = document.createElement("a");
+            a.href = project.sb3_url;
+            a.download = project.sb3_filename;
+            a.click();
+          }}
+        />
       )}
     </>
   );
