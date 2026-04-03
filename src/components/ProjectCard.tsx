@@ -24,7 +24,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
       <div className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow cursor-pointer">
         <div className="aspect-square overflow-hidden" onClick={() => setShowModal(true)}>
           <img
-            src={project.thumbnailUrl}
+            src={project.thumbnail_url}
             alt={project.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             loading="lazy"
