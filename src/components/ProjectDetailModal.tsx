@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Heart, X, Download } from "lucide-react";
 import type { Project } from "@/lib/projects";
 
@@ -11,6 +11,17 @@ interface Props {
 
 const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Props) => {
   const [animating, setAnimating] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  // Trigger show animation on mount
+  useEffect(() => {
+    setVisible(true);
+  }, []);
+
+  const handleClose = () => {
+    setVisible(false); // trigger hide animation
+    setTimeout(onClose, 300); // call onClose after animation
+  };
 
   const handleLike = () => {
     setAnimating(true);
@@ -20,11 +31,15 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Prop
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
+      onClick={handleClose}
     >
       <div
-        className="bg-card rounded-xl shadow-2xl max-w-2xl w-full mx-4 border border-border overflow-hidden"
+        className={`bg-card rounded-xl shadow-2xl max-w-2xl w-full mx-4 border border-border overflow-hidden transform transition-all duration-300 ${
+          visible ? "scale-100 opacity-100" : "scale-95 opacity-0"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col sm:flex-row">
@@ -45,7 +60,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Prop
                   {project.name}
                 </h2>
                 <button
-                  onClick={onClose}
+                  onClick={handleClose}
                   className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 mt-0.5"
                   aria-label="Close"
                 >
@@ -84,7 +99,9 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Prop
               >
                 <Heart
                   size={20}
-                  className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
+                  className={`transition-colors ${
+                    animating ? "animate-heart-pop" : ""
+                  } ${
                     project.likedByUser
                       ? "fill-heart-active text-heart-active"
                       : "text-muted-foreground group-hover/like:text-heart"
