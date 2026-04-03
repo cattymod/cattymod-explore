@@ -14,7 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      project_likes: {
+        Row: {
+          created_at: string
+          id: string
+          project_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          project_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          project_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_likes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          created_at: string
+          description: string
+          extensions: string
+          id: string
+          likes: number
+          name: string
+          thumbnail_url: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          extensions?: string
+          id?: string
+          likes?: number
+          name: string
+          thumbnail_url?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          extensions?: string
+          id?: string
+          likes?: number
+          name?: string
+          thumbnail_url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
