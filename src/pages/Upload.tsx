@@ -9,15 +9,18 @@ const Upload = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
   const [sb3File, setSb3File] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const sb3InputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setThumbnailFile(file);
     const reader = new FileReader();
     reader.onload = () => setThumbnailPreview(reader.result as string);
     reader.readAsDataURL(file);
@@ -33,24 +36,25 @@ const Upload = () => {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!name.trim()) return setError("Project name is required.");
     if (!sb3File) return setError("You must upload an .sb3 file.");
     setError("");
+    setSubmitting(true);
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      addProject({
+    try {
+      await addProject({
         name: name.trim(),
         description: description.trim(),
         extensions: extensions.trim(),
-        thumbnailDataUrl: thumbnailPreview,
-        sb3DataUrl: reader.result as string,
-        sb3FileName: sb3File.name,
+        thumbnailFile,
+        sb3File,
       });
       navigate("/");
-    };
-    reader.readAsDataURL(sb3File);
+    } catch (err: any) {
+      setError(err.message || "Upload failed.");
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -110,9 +114,10 @@ const Upload = () => {
 
           <button
             onClick={handleSubmit}
-            className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity mt-2"
+            disabled={submitting}
+            className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity mt-2 disabled:opacity-50"
           >
-            Share to CattyMod
+            {submitting ? "Uploading..." : "Share to CattyMod"}
           </button>
         </div>
       </main>

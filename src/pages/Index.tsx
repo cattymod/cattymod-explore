@@ -1,12 +1,23 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Search } from "lucide-react";
 import Header from "@/components/Header";
 import ProjectCard from "@/components/ProjectCard";
-import { getProjects, toggleLike } from "@/lib/projects";
+import { getProjects, toggleLike, type Project } from "@/lib/projects";
 
 const Index = () => {
-  const [projects, setProjects] = useState(getProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const loadProjects = useCallback(async () => {
+    const data = await getProjects();
+    setProjects(data);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return projects;
@@ -16,10 +27,10 @@ const Index = () => {
     );
   }, [projects, search]);
 
-  const handleToggleLike = useCallback((id: string) => {
-    const updated = toggleLike(id);
-    setProjects(updated);
-  }, []);
+  const handleToggleLike = useCallback(async (id: string) => {
+    await toggleLike(id);
+    await loadProjects();
+  }, [loadProjects]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -36,7 +47,11 @@ const Index = () => {
           />
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground">Loading projects...</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-muted-foreground text-lg font-semibold">
               {projects.length === 0 ? "No projects yet!" : "No projects found."}

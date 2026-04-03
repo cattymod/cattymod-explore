@@ -8,8 +8,8 @@ interface Props {
 const DownloadModal = ({ project, onClose }: Props) => {
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = project.sb3DataUrl;
-    a.download = project.sb3FileName;
+    a.href = project.sb3_url;
+    a.download = project.sb3_filename;
     a.click();
     onClose();
   };
