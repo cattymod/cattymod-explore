@@ -1,0 +1,65 @@
+import { useState } from "react";
+import { Heart } from "lucide-react";
+import type { Project } from "@/lib/projects";
+import DownloadModal from "./DownloadModal";
+
+interface Props {
+  project: Project;
+  onToggleLike: (id: string) => void;
+}
+
+const ProjectCard = ({ project, onToggleLike }: Props) => {
+  const [showModal, setShowModal] = useState(false);
+  const [animating, setAnimating] = useState(false);
+
+  const handleLike = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setAnimating(true);
+    onToggleLike(project.id);
+    setTimeout(() => setAnimating(false), 300);
+  };
+
+  return (
+    <>
+      <div className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow cursor-pointer">
+        <div className="aspect-square overflow-hidden" onClick={() => setShowModal(true)}>
+          <img
+            src={project.thumbnailUrl}
+            alt={project.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+            loading="lazy"
+          />
+        </div>
+        <div className="p-3">
+          <h3 className="font-heading font-bold text-sm truncate text-card-foreground">{project.name}</h3>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
+          <div className="flex items-center justify-between mt-2">
+            {project.extensions && (
+              <span className="text-[10px] bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full truncate max-w-[60%]">
+                {project.extensions}
+              </span>
+            )}
+            <button
+              onClick={handleLike}
+              className="flex items-center gap-1 ml-auto"
+              aria-label={project.likedByUser ? "Unlike" : "Like"}
+            >
+              <Heart
+                size={16}
+                className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
+                  project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground hover:text-heart"
+                }`}
+              />
+              <span className="text-xs text-muted-foreground">{project.likes}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      {showModal && (
+        <DownloadModal project={project} onClose={() => setShowModal(false)} />
+      )}
+    </>
+  );
+};
+
+export default ProjectCard;
