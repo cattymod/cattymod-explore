@@ -1,80 +1,125 @@
+import { supabase } from "@/integrations/supabase/client";
+
 export interface Project {
   id: string;
   name: string;
   description: string;
   extensions: string;
-  thumbnailUrl: string;
-  sb3DataUrl: string;
-  sb3FileName: string;
+  thumbnail_url: string;
   likes: number;
   likedByUser: boolean;
-  createdAt: number;
+  created_at: string;
+  sb3_url: string;
+  sb3_filename: string;
 }
 
-const STORAGE_KEY = "cattymod_projects";
-const LIKES_KEY = "cattymod_likes";
+const VISITOR_ID_KEY = "cattymod_visitor_id";
 
-const DEFAULT_THUMBNAIL = "https://static.wikia.nocookie.net/zgamerguys/images/c/cb/Scratch_Default_Profile.png/revision/latest/thumbnail/width/360/height/360?cb=20230303174158";
-
-export function getProjects(): Project[] {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return [];
-  const projects: Project[] = JSON.parse(raw);
-  const likedSet = getLikedSet();
-  return projects.map((p) => ({ ...p, likedByUser: likedSet.has(p.id) }));
+function getVisitorId(): string {
+  let id = localStorage.getItem(VISITOR_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(VISITOR_ID_KEY, id);
+  }
+  return id;
 }
 
-export function addProject(data: {
+export async function getProjects(): Promise<Project[]> {
+  const visitorId = getVisitorId();
+
+  const { data: projects, error } = await supabase
+    .from("projects")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error || !projects) return [];
+
+  const { data: likes } = await supabase
+    .from("project_likes")
+    .select("project_id")
+    .eq("visitor_id", visitorId);
+
+  const likedSet = new Set((likes || []).map((l: any) => l.project_id));
+
+  return projects.map((p: any) => ({
+    id: p.id,
+    name: p.name,
+    description: p.description || "",
+    extensions: p.extensions || "",
+    thumbnail_url: p.thumbnail_url,
+    likes: p.likes,
+    likedByUser: likedSet.has(p.id),
+    created_at: p.created_at,
+    sb3_url: p.sb3_url || "",
+    sb3_filename: p.sb3_filename || "",
+  }));
+}
+
+export async function addProject(data: {
   name: string;
   description: string;
   extensions: string;
-  thumbnailDataUrl: string | null;
-  sb3DataUrl: string;
-  sb3FileName: string;
-}): void {
-  const projects = getProjects();
-  const project: Project = {
-    id: crypto.randomUUID(),
+  thumbnailFile: File | null;
+  sb3File: File;
+}): Promise<void> {
+  const projectId = crypto.randomUUID();
+
+  // Upload SB3
+  const sb3Path = `${projectId}/${data.sb3File.name}`;
+  const { error: sb3Error } = await supabase.storage
+    .from("project-files")
+    .upload(sb3Path, data.sb3File);
+  if (sb3Error) throw sb3Error;
+
+  const { data: sb3UrlData } = supabase.storage
+    .from("project-files")
+    .getPublicUrl(sb3Path);
+
+  // Upload thumbnail if provided
+  let thumbnailUrl =
+    "https://static.wikia.nocookie.net/zgamerguys/images/c/cb/Scratch_Default_Profile.png/revision/latest/thumbnail/width/360/height/360?cb=20230303174158";
+
+  if (data.thumbnailFile) {
+    const thumbPath = `${projectId}/${data.thumbnailFile.name}`;
+    const { error: thumbError } = await supabase.storage
+      .from("project-thumbnails")
+      .upload(thumbPath, data.thumbnailFile);
+    if (!thumbError) {
+      const { data: thumbUrlData } = supabase.storage
+        .from("project-thumbnails")
+        .getPublicUrl(thumbPath);
+      thumbnailUrl = thumbUrlData.publicUrl;
+    }
+  }
+
+  const { error } = await supabase.from("projects").insert({
+    id: projectId,
     name: data.name,
     description: data.description,
     extensions: data.extensions,
-    thumbnailUrl: data.thumbnailDataUrl || DEFAULT_THUMBNAIL,
-    sb3DataUrl: data.sb3DataUrl,
-    sb3FileName: data.sb3FileName,
-    likes: 0,
-    likedByUser: false,
-    createdAt: Date.now(),
-  };
-  projects.unshift(project);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    thumbnail_url: thumbnailUrl,
+    sb3_url: sb3UrlData.publicUrl,
+    sb3_filename: data.sb3File.name,
+  });
+
+  if (error) throw error;
 }
 
-function getLikedSet(): Set<string> {
-  const raw = localStorage.getItem(LIKES_KEY);
-  if (!raw) return new Set();
-  return new Set(JSON.parse(raw));
-}
+export async function toggleLike(id: string): Promise<void> {
+  const visitorId = getVisitorId();
 
-function saveLikedSet(s: Set<string>) {
-  localStorage.setItem(LIKES_KEY, JSON.stringify([...s]));
-}
+  const { data: existing } = await supabase
+    .from("project_likes")
+    .select("id")
+    .eq("project_id", id)
+    .eq("visitor_id", visitorId)
+    .maybeSingle();
 
-export function toggleLike(id: string): Project[] {
-  const likedSet = getLikedSet();
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return [];
-  const projects: Project[] = JSON.parse(raw);
-  const project = projects.find((p) => p.id === id);
-  if (!project) return getProjects();
-
-  if (likedSet.has(id)) {
-    likedSet.delete(id);
-    project.likes = Math.max(0, project.likes - 1);
+  if (existing) {
+    await supabase.from("project_likes").delete().eq("id", existing.id);
+    await supabase.rpc("decrement_likes" as any, { p_id: id });
   } else {
-    likedSet.add(id);
-    project.likes += 1;
+    await supabase.from("project_likes").insert({ project_id: id, visitor_id: visitorId });
+    await supabase.rpc("increment_likes" as any, { p_id: id });
   }
-  saveLikedSet(likedSet);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-  return getProjects();
 }
