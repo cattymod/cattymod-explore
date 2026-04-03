@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Upload as UploadIcon } from "lucide-react";
 import Header from "@/components/Header";
@@ -16,6 +16,43 @@ const Upload = () => {
   const [submitting, setSubmitting] = useState(false);
   const sb3InputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
+
+  // Listen for SB3 message from parent/editor
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Only accept messages from trusted origin
+      if (!event.origin.includes("cattymod.app") && !event.origin.includes("catty-mod-hub.lovable.app")) return;
+
+      if (event.data?.action === "receiveSB3" && event.data?.data && event.data?.name) {
+        try {
+          const byteCharacters = atob(event.data.data);
+          const byteNumbers = new Array(byteCharacters.length).fill(0).map((_, i) => byteCharacters.charCodeAt(i));
+          const byteArray = new Uint8Array(byteNumbers);
+          const blob = new Blob([byteArray], { type: "application/zip" });
+          const file = new File([blob], event.data.name);
+          setSb3File(file);
+          setError("");
+        } catch (err) {
+          console.error("Failed to import SB3 from message", err);
+          alert("Error: Project couldn't import. Save it as an SB3 and upload it here.");
+        }
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+
+    // If no SB3 is received after 1 second, alert user
+    const timeout = setTimeout(() => {
+      if (!sb3File) {
+        alert("Error: Project couldn't import. Save it as an SB3 and upload it here.");
+      }
+    }, 1000);
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      clearTimeout(timeout);
+    };
+  }, [sb3File]);
 
   const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -99,7 +136,7 @@ const Upload = () => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-foreground mb-1 block">SB3 File * (Your Project was saved as an SB3 when you visited this page)</label>
+            <label className="text-sm font-semibold text-foreground mb-1 block">SB3 File *</label>
             <input ref={sb3InputRef} type="file" accept=".sb3" onChange={handleSb3} className="hidden" />
             <button
               onClick={() => sb3InputRef.current?.click()}
