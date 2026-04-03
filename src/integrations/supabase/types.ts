@@ -51,6 +51,8 @@ export type Database = {
           id: string
           likes: number
           name: string
+          sb3_filename: string
+          sb3_url: string
           thumbnail_url: string
         }
         Insert: {
@@ -60,6 +62,8 @@ export type Database = {
           id?: string
           likes?: number
           name: string
+          sb3_filename?: string
+          sb3_url?: string
           thumbnail_url?: string
         }
         Update: {
@@ -69,6 +73,8 @@ export type Database = {
           id?: string
           likes?: number
           name?: string
+          sb3_filename?: string
+          sb3_url?: string
           thumbnail_url?: string
         }
         Relationships: []
@@ -78,7 +84,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      decrement_likes: { Args: { p_id: string }; Returns: undefined }
+      increment_likes: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
