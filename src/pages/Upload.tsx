@@ -78,7 +78,7 @@ const Upload = () => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-foreground mb-1 block">Any Extensions Used</label>
+            <label className="text-sm font-semibold text-foreground mb-1 block">Any Extensions Used (Leave blank if none)</label>
             <input className={inputClass} value={extensions} onChange={(e) => setExtensions(e.target.value)} placeholder="e.g. Box2D, Pen" />
           </div>
 
