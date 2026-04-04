@@ -90,7 +90,9 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
               )}
             </div>
 
+            {/* Buttons and Like */}
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
+              {/* Like Button */}
               <button
                 onClick={handleLike}
                 className="flex items-center gap-1.5 group/like"
@@ -109,7 +111,8 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                 <span className="text-sm text-muted-foreground">{project.likes}</span>
               </button>
 
-              <div className="flex items-center gap-2">
+              {/* Download + Open in CattyMod Buttons (stacked) */}
+              <div className="flex flex-col items-end gap-2">
                 <button
                   onClick={() => {
                     const a = document.createElement("a");
@@ -123,11 +126,18 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                   Download SB3
                 </button>
                 <button
-                  onClick={() => window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank")}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+                  onClick={() =>
+                    window.open(
+                      `https://studio.cattymod.app/?project_url=${encodeURIComponent(
+                        project.sb3_url
+                      )}`,
+                      "_blank"
+                    )
+                  }
+                  className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                 >
-                  <ExternalLink size={16} />
-                  Open In CattyMod
+                  <ExternalLink size={14} />
+                  Open in CattyMod
                 </button>
               </div>
             </div>
