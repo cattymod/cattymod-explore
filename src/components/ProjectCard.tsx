@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { Heart, Flag } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import ProjectDetailModal from "./ProjectDetailModal";
 
