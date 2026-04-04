@@ -30,21 +30,20 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
 
   const handleOpenInCattyMod = () => {
     // Send message to parent/iframe to open project
-    if (window.parent) {
+    if (window.parent && window.parent !== window) {
+      console.log("Sending project to parent iframe:", project.name);
       window.parent.postMessage(
         {
           action: "openProject",
           sb3_url: project.sb3_url,
           name: project.name
         },
-        "*" // Replace "*" with CattyMod origin for security if needed
+        "*" // Replace "*" with CattyMod origin for security if possible
       );
     } else {
       // Fallback: open in new tab
       window.open(
-        `https://studio.cattymod.app/?project_url=${encodeURIComponent(
-          project.sb3_url
-        )}`,
+        `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
         "_blank"
       );
     }
@@ -133,7 +132,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                 <span className="text-sm text-muted-foreground">{project.likes}</span>
               </button>
 
-              {/* Download + Open in CattyMod Buttons (stacked) */}
+              {/* Download + Open in CattyMod Buttons */}
               <div className="flex flex-col items-end gap-2">
                 <button
                   onClick={() => {
