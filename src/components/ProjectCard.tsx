@@ -26,7 +26,21 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
 
   const handleThumbnailClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+
+    // Send message to parent CattyMod iframe or window
+    if (window.parent) {
+      window.parent.postMessage(
+        {
+          action: "openProject",
+          sb3_url: project.sb3_url,
+          name: project.name
+        },
+        "*" // You can replace "*" with the CattyMod origin for security
+      );
+    } else {
+      // Fallback: open in new tab if no parent
+      window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+    }
   };
 
   return (
