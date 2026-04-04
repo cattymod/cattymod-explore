@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { Heart, Flag } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import ProjectDetailModal from "./ProjectDetailModal";
 
@@ -52,19 +52,31 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
                 {project.extensions}
               </span>
             )}
-            <button
-              onClick={handleLike}
-              className="flex items-center gap-1 ml-auto"
-              aria-label={project.likedByUser ? "Unlike" : "Like"}
-            >
-              <Heart
-                size={16}
-                className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
-                  project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground hover:text-heart"
-                }`}
-              />
-              <span className="text-xs text-muted-foreground">{project.likes}</span>
-            </button>
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                onClick={handleLike}
+                className="flex items-center gap-1"
+                aria-label={project.likedByUser ? "Unlike" : "Like"}
+              >
+                <Heart
+                  size={16}
+                  className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
+                    project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground hover:text-heart"
+                  }`}
+                />
+                <span className="text-xs text-muted-foreground">{project.likes}</span>
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open("https://github.com/cattymod/cattymod.github.io/issues/new/choose", "_blank");
+                }}
+                className="text-muted-foreground hover:text-destructive transition-colors"
+                aria-label="Report"
+              >
+                <Flag size={14} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
