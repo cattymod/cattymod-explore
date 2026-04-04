@@ -9,7 +9,6 @@ interface Props {
 }
 
 const ProjectCard = ({ project, onToggleLike }: Props) => {
-  const [showDownload, setShowDownload] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
 
@@ -27,19 +26,23 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
   const handleThumbnailClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    // Send message to parent CattyMod iframe or window
-    if (window.parent) {
+    // Send message to parent CattyMod iframe if it exists
+    if (window.parent && window.parent !== window) {
+      console.log("Sending project to parent iframe:", project.name);
       window.parent.postMessage(
         {
           action: "openProject",
           sb3_url: project.sb3_url,
           name: project.name
         },
-        "*" // You can replace "*" with the CattyMod origin for security
+        "*" // Replace "*" with the exact origin of CattyMod for security if possible
       );
     } else {
       // Fallback: open in new tab if no parent
-      window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+      window.open(
+        `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
+        "_blank"
+      );
     }
   };
 
@@ -74,7 +77,9 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
               <Heart
                 size={16}
                 className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
-                  project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground hover:text-heart"
+                  project.likedByUser
+                    ? "fill-heart-active text-heart-active"
+                    : "text-muted-foreground hover:text-heart"
                 }`}
               />
               <span className="text-xs text-muted-foreground">{project.likes}</span>
@@ -82,6 +87,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           </div>
         </div>
       </div>
+
       {showDetail && (
         <ProjectDetailModal
           project={project}
