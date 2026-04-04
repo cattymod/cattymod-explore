@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Heart, X, Download } from "lucide-react";
+import { Heart, X, Download, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/projects";
 
 interface Props {
