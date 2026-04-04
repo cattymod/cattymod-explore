@@ -28,27 +28,6 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
     setTimeout(() => setAnimating(false), 300);
   };
 
-  const handleOpenInCattyMod = () => {
-    // Send message to parent/iframe to open project
-    if (window.parent && window.parent !== window) {
-      console.log("Sending project to parent iframe:", project.name);
-      window.parent.postMessage(
-        {
-          action: "openProject",
-          sb3_url: project.sb3_url,
-          name: project.name
-        },
-        "*" // Replace "*" with CattyMod origin for security if possible
-      );
-    } else {
-      // Fallback: open in new tab
-      window.open(
-        `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
-        "_blank"
-      );
-    }
-  };
-
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity ${
@@ -132,7 +111,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                 <span className="text-sm text-muted-foreground">{project.likes}</span>
               </button>
 
-              {/* Download + Open in CattyMod Buttons */}
+              {/* Download + Open in CattyMod Buttons (stacked) */}
               <div className="flex flex-col items-end gap-2">
                 <button
                   onClick={() => {
@@ -147,7 +126,14 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                   Download SB3
                 </button>
                 <button
-                  onClick={handleOpenInCattyMod}
+                  onClick={() =>
+                    window.open(
+                      `https://studio.cattymod.app/?project_url=${encodeURIComponent(
+                        project.sb3_url
+                      )}`,
+                      "_blank"
+                    )
+                  }
                   className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                 >
                   <ExternalLink size={14} />
