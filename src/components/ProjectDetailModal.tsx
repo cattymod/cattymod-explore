@@ -6,7 +6,6 @@ interface Props {
   project: Project;
   onClose: () => void;
   onToggleLike: (id: string) => void;
-  onDownload: () => void;
 }
 
 const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Props) => {
