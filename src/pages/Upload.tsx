@@ -99,7 +99,7 @@ const Upload = () => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-foreground mb-1 block">SB3 File *</label>
+            <label className="text-sm font-semibold text-foreground mb-1 block">SB3 File * (We downloaded the file for you when you clicked share)</label>
             <input ref={sb3InputRef} type="file" accept=".sb3" onChange={handleSb3} className="hidden" />
             <button
               onClick={() => sb3InputRef.current?.click()}
