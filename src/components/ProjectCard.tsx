@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import type { Project } from "@/lib/projects";
-import DownloadModal from "./DownloadModal";
 import ProjectDetailModal from "./ProjectDetailModal";
 
 interface Props {
