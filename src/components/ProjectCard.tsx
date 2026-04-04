@@ -69,9 +69,6 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           </div>
         </div>
       </div>
-      {showDownload && (
-        <DownloadModal project={project} onClose={() => setShowDownload(false)} />
-      )}
       {showDetail && (
         <ProjectDetailModal
           project={project}

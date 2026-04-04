@@ -8,7 +8,7 @@ interface Props {
   onToggleLike: (id: string) => void;
 }
 
-const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Props) => {
+const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
   const [animating, setAnimating] = useState(false);
   const [visible, setVisible] = useState(false);
 
