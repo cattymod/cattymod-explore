@@ -20,7 +20,7 @@ const Guidelines = () => (
 
           <h2 className="font-heading font-bold text-lg text-foreground">Be constructive.</h2>
           <p className="text-sm text-muted-foreground">
-            When commenting on others' projects, say something helpful. Think about what you would want to hear if it were your project.
+            You should press love on other people's projects to support them!
           </p>
 
           <h2 className="font-heading font-bold text-lg text-foreground">Share.</h2>
