@@ -73,12 +73,6 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           project={project}
           onClose={() => setShowDetail(false)}
           onToggleLike={onToggleLike}
-          onDownload={() => {
-            const a = document.createElement("a");
-            a.href = project.sb3_url;
-            a.download = project.sb3_filename;
-            a.click();
-          }}
         />
       )}
     </>
