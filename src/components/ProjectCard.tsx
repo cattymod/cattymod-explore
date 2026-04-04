@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import type { Project } from "@/lib/projects";
-import DownloadModal from "./DownloadModal";
 import ProjectDetailModal from "./ProjectDetailModal";
 
 interface Props {
@@ -27,7 +26,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
 
   const handleThumbnailClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setShowDownload(true);
+    window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
   };
 
   return (
@@ -69,20 +68,11 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           </div>
         </div>
       </div>
-      {showDownload && (
-        <DownloadModal project={project} onClose={() => setShowDownload(false)} />
-      )}
       {showDetail && (
         <ProjectDetailModal
           project={project}
           onClose={() => setShowDetail(false)}
           onToggleLike={onToggleLike}
-          onDownload={() => {
-            const a = document.createElement("a");
-            a.href = project.sb3_url;
-            a.download = project.sb3_filename;
-            a.click();
-          }}
         />
       )}
     </>

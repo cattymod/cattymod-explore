@@ -1,15 +1,14 @@
 import { useState, useEffect } from "react";
-import { Heart, X, Download } from "lucide-react";
+import { Heart, X, Download, ExternalLink } from "lucide-react";
 import type { Project } from "@/lib/projects";
 
 interface Props {
   project: Project;
   onClose: () => void;
   onToggleLike: (id: string) => void;
-  onDownload: () => void;
 }
 
-const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Props) => {
+const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
   const [animating, setAnimating] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -110,13 +109,27 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onDownload }: Prop
                 <span className="text-sm text-muted-foreground">{project.likes}</span>
               </button>
 
-              <button
-                onClick={onDownload}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-              >
-                <Download size={16} />
-                Download .sb3
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const a = document.createElement("a");
+                    a.href = project.sb3_url;
+                    a.download = project.sb3_filename;
+                    a.click();
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-secondary text-secondary-foreground hover:opacity-80 transition-opacity"
+                >
+                  <Download size={16} />
+                  Download SB3
+                </button>
+                <button
+                  onClick={() => window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank")}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+                >
+                  <ExternalLink size={16} />
+                  Open In CattyMod
+                </button>
+              </div>
             </div>
           </div>
         </div>
