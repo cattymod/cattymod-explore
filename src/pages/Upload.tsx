@@ -1,13 +1,11 @@
 import { useState, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { Upload as UploadIcon, AlertTriangle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Upload as UploadIcon } from "lucide-react";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
-import { useAuth } from "@/hooks/useAuth";
 
 const Upload = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
@@ -16,7 +14,6 @@ const Upload = () => {
   const [sb3File, setSb3File] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [acknowledged, setAcknowledged] = useState(false);
   const sb3InputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
@@ -52,7 +49,6 @@ const Upload = () => {
         extensions: extensions.trim(),
         thumbnailFile,
         sb3File,
-        userId: user?.id,
       });
       navigate("/");
     } catch (err: any) {
@@ -63,38 +59,6 @@ const Upload = () => {
 
   const inputClass =
     "w-full px-3 py-2.5 rounded-lg bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm";
-
-  // Show login prompt if not logged in and hasn't acknowledged
-  if (!loading && !user && !acknowledged) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container max-w-lg mx-auto px-4 py-16 text-center">
-          <AlertTriangle size={48} className="mx-auto text-primary mb-4" />
-          <h2 className="font-heading font-extrabold text-xl text-foreground mb-3">
-            It's recommended you log in before you upload.
-          </h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            Logging in lets you edit your project info later.
-          </p>
-          <div className="flex items-center justify-center gap-3">
-            <button
-              onClick={() => setAcknowledged(true)}
-              className="px-6 py-2.5 rounded-lg border border-input bg-card text-foreground font-semibold text-sm hover:bg-secondary transition-colors"
-            >
-              Continue
-            </button>
-            <Link
-              to="/auth"
-              className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-            >
-              Login / Signup
-            </Link>
-          </div>
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background">
