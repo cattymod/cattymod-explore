@@ -1,25 +1,35 @@
 import { useState, useEffect } from "react";
-import { Heart, X, Download, ExternalLink } from "lucide-react";
+import { Heart, X, Download, ExternalLink, Pencil, Flag } from "lucide-react";
 import type { Project } from "@/lib/projects";
+import { updateProject } from "@/lib/projects";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
   project: Project;
   onClose: () => void;
   onToggleLike: (id: string) => void;
+  onProjectUpdated?: () => void;
 }
 
-const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
+const ProjectDetailModal = ({ project, onClose, onToggleLike, onProjectUpdated }: Props) => {
+  const { user } = useAuth();
   const [animating, setAnimating] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState(project.name);
+  const [editDescription, setEditDescription] = useState(project.description);
+  const [editExtensions, setEditExtensions] = useState(project.extensions);
+  const [saving, setSaving] = useState(false);
 
-  // Trigger show animation on mount
+  const isOwner = user && project.user_id && user.id === project.user_id;
+
   useEffect(() => {
     setVisible(true);
   }, []);
 
   const handleClose = () => {
-    setVisible(false); // trigger hide animation
-    setTimeout(onClose, 300); // call onClose after animation
+    setVisible(false);
+    setTimeout(onClose, 300);
   };
 
   const handleLike = () => {
@@ -27,6 +37,25 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
     onToggleLike(project.id);
     setTimeout(() => setAnimating(false), 300);
   };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await updateProject(project.id, {
+        name: editName.trim(),
+        description: editDescription.trim(),
+        extensions: editExtensions.trim(),
+      });
+      setEditing(false);
+      onProjectUpdated?.();
+    } catch {
+      // silent fail
+    }
+    setSaving(false);
+  };
+
+  const inputClass =
+    "w-full px-2 py-1.5 rounded-md bg-background border border-input text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <div
@@ -42,76 +71,112 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col sm:flex-row">
-          {/* Thumbnail */}
           <div className="sm:w-1/2 aspect-square sm:aspect-auto sm:min-h-[280px] overflow-hidden bg-muted flex-shrink-0">
-            <img
-              src={project.thumbnail_url}
-              alt={project.name}
-              className="w-full h-full object-cover"
-            />
+            <img src={project.thumbnail_url} alt={project.name} className="w-full h-full object-cover" />
           </div>
 
-          {/* Info */}
           <div className="sm:w-1/2 p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-heading font-bold text-xl text-card-foreground leading-tight">
-                  {project.name}
-                </h2>
-                <button
-                  onClick={handleClose}
-                  className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 mt-0.5"
-                  aria-label="Close"
-                >
-                  <X size={20} />
-                </button>
+                {editing ? (
+                  <input className={inputClass} value={editName} onChange={(e) => setEditName(e.target.value)} />
+                ) : (
+                  <h2 className="font-heading font-bold text-xl text-card-foreground leading-tight">
+                    {project.name}
+                  </h2>
+                )}
+                <div className="flex items-center gap-1.5 flex-shrink-0 mt-0.5">
+                  {isOwner && !editing && (
+                    <button
+                      onClick={() => setEditing(true)}
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                      aria-label="Edit"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  )}
+                  <button onClick={handleClose} className="text-muted-foreground hover:text-foreground transition-colors" aria-label="Close">
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
 
-              <p className="text-sm text-muted-foreground mt-3 whitespace-pre-wrap">
-                {project.description || "No description provided."}
-              </p>
+              {editing ? (
+                <textarea
+                  className={inputClass + " resize-none h-20 mt-3"}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground mt-3 whitespace-pre-wrap">
+                  {project.description || "No description provided."}
+                </p>
+              )}
 
-              {project.extensions && (
-                <div className="mt-4">
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                    Extensions
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {project.extensions.split(",").map((ext) => (
-                      <span
-                        key={ext.trim()}
-                        className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full"
-                      >
-                        {ext.trim()}
-                      </span>
-                    ))}
+              {editing ? (
+                <div className="mt-3">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Extensions</span>
+                  <input className={inputClass + " mt-1"} value={editExtensions} onChange={(e) => setEditExtensions(e.target.value)} />
+                </div>
+              ) : (
+                project.extensions && (
+                  <div className="mt-4">
+                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Extensions</span>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {project.extensions.split(",").map((ext) => (
+                        <span key={ext.trim()} className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full">
+                          {ext.trim()}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+                )
+              )}
+
+              {editing && (
+                <div className="flex gap-2 mt-3">
+                  <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+                  >
+                    {saving ? "Saving..." : "Save"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditing(false);
+                      setEditName(project.name);
+                      setEditDescription(project.description);
+                      setEditExtensions(project.extensions);
+                    }}
+                    className="px-4 py-1.5 rounded-md border border-input text-sm font-semibold hover:bg-secondary"
+                  >
+                    Cancel
+                  </button>
                 </div>
               )}
             </div>
 
-            {/* Buttons and Like */}
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
-              {/* Like Button */}
-              <button
-                onClick={handleLike}
-                className="flex items-center gap-1.5 group/like"
-                aria-label={project.likedByUser ? "Unlike" : "Like"}
-              >
-                <Heart
-                  size={20}
-                  className={`transition-colors ${
-                    animating ? "animate-heart-pop" : ""
-                  } ${
-                    project.likedByUser
-                      ? "fill-heart-active text-heart-active"
-                      : "text-muted-foreground group-hover/like:text-heart"
-                  }`}
-                />
-                <span className="text-sm text-muted-foreground">{project.likes}</span>
-              </button>
+              <div className="flex items-center gap-3">
+                <button onClick={handleLike} className="flex items-center gap-1.5 group/like" aria-label={project.likedByUser ? "Unlike" : "Like"}>
+                  <Heart
+                    size={20}
+                    className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
+                      project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground group-hover/like:text-heart"
+                    }`}
+                  />
+                  <span className="text-sm text-muted-foreground">{project.likes}</span>
+                </button>
+                <button
+                  onClick={() => window.open("https://github.com/cattymod/cattymod.github.io/issues/new/choose", "_blank")}
+                  className="text-muted-foreground hover:text-destructive transition-colors"
+                  aria-label="Report"
+                >
+                  <Flag size={16} />
+                </button>
+              </div>
 
-              {/* Download + Open in CattyMod Buttons (stacked) */}
               <div className="flex flex-col items-end gap-2">
                 <button
                   onClick={() => {
@@ -127,12 +192,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike }: Props) => {
                 </button>
                 <button
                   onClick={() =>
-                    window.open(
-                      `https://studio.cattymod.app/?project_url=${encodeURIComponent(
-                        project.sb3_url
-                      )}`,
-                      "_blank"
-                    )
+                    window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank")
                   }
                   className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                 >
