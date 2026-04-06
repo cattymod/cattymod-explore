@@ -11,6 +11,7 @@ export interface Project {
   created_at: string;
   sb3_url: string;
   sb3_filename: string;
+  user_id: string | null;
 }
 
 const VISITOR_ID_KEY = "cattymod_visitor_id";
@@ -52,6 +53,7 @@ export async function getProjects(): Promise<Project[]> {
     created_at: p.created_at,
     sb3_url: p.sb3_url || "",
     sb3_filename: p.sb3_filename || "",
+    user_id: p.user_id || null,
   }));
 }
 
@@ -61,6 +63,7 @@ export async function addProject(data: {
   extensions: string;
   thumbnailFile: File | null;
   sb3File: File;
+  userId?: string;
 }): Promise<void> {
   const projectId = crypto.randomUUID();
 
@@ -100,8 +103,24 @@ export async function addProject(data: {
     thumbnail_url: thumbnailUrl,
     sb3_url: sb3UrlData.publicUrl,
     sb3_filename: data.sb3File.name,
-  });
+    ...(data.userId ? { user_id: data.userId } : {}),
+  } as any);
 
+  if (error) throw error;
+}
+
+export async function updateProject(
+  id: string,
+  data: { name: string; description: string; extensions: string }
+): Promise<void> {
+  const { error } = await supabase
+    .from("projects")
+    .update({
+      name: data.name,
+      description: data.description,
+      extensions: data.extensions,
+    })
+    .eq("id", id);
   if (error) throw error;
 }
 

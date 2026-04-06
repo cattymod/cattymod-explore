@@ -54,6 +54,7 @@ export type Database = {
           sb3_filename: string
           sb3_url: string
           thumbnail_url: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           sb3_filename?: string
           sb3_url?: string
           thumbnail_url?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -76,6 +78,7 @@ export type Database = {
           sb3_filename?: string
           sb3_url?: string
           thumbnail_url?: string
+          user_id?: string | null
         }
         Relationships: []
       }
