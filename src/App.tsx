@@ -8,7 +8,6 @@ import Index from "./pages/Index.tsx";
 import Upload from "./pages/Upload.tsx";
 import Guidelines from "./pages/Guidelines.tsx";
 import Auth from "./pages/Auth.tsx";
-import Profile from "./pages/Profile.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -25,7 +24,6 @@ const App = () => (
             <Route path="/upload" element={<Upload />} />
             <Route path="/guidelines" element={<Guidelines />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/profile/:userId" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
