@@ -23,13 +23,19 @@ const Header = () => {
             Upload
           </Link>
           {user ? (
-            <button
-              onClick={() => signOut()}
-              className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
-            >
-              <LogOut size={16} />
-              Log Out
-            </button>
+            <div className="flex items-center gap-3">
+              <Link to={`/profile/${user.id}`} className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
+                <User size={16} />
+                Profile
+              </Link>
+              <button
+                onClick={() => signOut()}
+                className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+              >
+                <LogOut size={16} />
+                Log Out
+              </button>
+            </div>
           ) : (
             <Link to="/auth" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
               <LogIn size={16} />

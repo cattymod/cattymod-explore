@@ -23,7 +23,7 @@ const Auth = () => {
       if (error) {
         setError(error.message);
       } else {
-        setMessage("Check your email to confirm your account, then log in!");
+      setMessage("Check your email to confirm your account, then log in! It's probably in the spam folder.");
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });

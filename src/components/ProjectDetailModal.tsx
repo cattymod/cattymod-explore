@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Heart, X, Download, ExternalLink, Pencil, Flag } from "lucide-react";
+import { Heart, X, Download, ExternalLink, Pencil, Flag, Trash2 } from "lucide-react";
 import type { Project } from "@/lib/projects";
-import { updateProject } from "@/lib/projects";
+import { updateProject, deleteProject } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
@@ -153,6 +153,21 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onProjectUpdated }
                   >
                     Cancel
                   </button>
+                  {isOwner && (
+                    <button
+                      onClick={async () => {
+                        if (confirm("Are you sure you want to delete this project?")) {
+                          await deleteProject(project.id);
+                          onProjectUpdated?.();
+                          handleClose();
+                        }
+                      }}
+                      className="px-4 py-1.5 rounded-md bg-destructive text-destructive-foreground text-sm font-semibold hover:opacity-90"
+                    >
+                      <Trash2 size={14} className="inline mr-1" />
+                      Delete
+                    </button>
+                  )}
                 </div>
               )}
             </div>
