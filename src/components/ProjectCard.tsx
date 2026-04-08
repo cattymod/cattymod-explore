@@ -48,9 +48,16 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
           <div className="flex items-center justify-between mt-2">
             {project.extensions && (
-              <span className="text-[10px] bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full truncate max-w-[60%]">
-                {project.extensions}
-              </span>
+              <div className="flex flex-wrap gap-1 max-w-[60%]">
+                {project.extensions.split(",").map((ext) => (
+                  <span
+                    key={ext.trim()}
+                    className="text-[10px] bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full truncate"
+                  >
+                    {ext.trim()}
+                  </span>
+                ))}
+              </div>
             )}
             <div className="flex items-center gap-2 ml-auto">
               <button
