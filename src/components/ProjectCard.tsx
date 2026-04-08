@@ -26,7 +26,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
 
   const handleThumbnailClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+    window.open(`https://studio.cattymod.app/?projectsb3=${encodeURIComponent(project.sb3_url)}`, "_blank");
   };
 
   return (
