@@ -21,6 +21,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/upload" element={<Upload />} />
           <Route path="/guidelines" element={<Guidelines />} />
+          <Route path="/embed" element={<Embed />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
