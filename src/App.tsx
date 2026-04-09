@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import Upload from "./pages/Upload.tsx";
 import Guidelines from "./pages/Guidelines.tsx";
+import Embed from "./pages/Embed.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
