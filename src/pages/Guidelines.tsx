@@ -44,6 +44,24 @@ const Guidelines = () => (
           </p>
         </div>
 
+        <div className="bg-card border border-border rounded-lg p-5 space-y-3 mt-4">
+          <h2 className="font-heading font-bold text-lg text-foreground">CattyMod Additional Rules</h2>
+          {[
+            "Don't publish empty or unfinished projects (such as blank screens or test uploads).",
+            "Don't publish edits or copies of CattyMod error or system projects.",
+            "Don't publish projects that promote hate, harassment, or discrimination.",
+            "Don't publish projects mainly made to ask for likes, favorites, or follows.",
+            "Don't spam the same or very similar projects repeatedly.",
+            "Don't upload clickbait or misleading titles, thumbnails, or descriptions.",
+            "Don't reupload someone else's project without meaningful changes or credit.",
+            "Don't flood the Explore page with low-effort projects.",
+            "Don't upload projects that are only advertisements or self-promotion without real content.",
+            "Don't abuse bugs, glitches, or exploits in CattyMod.",
+          ].map((rule, i) => (
+            <p key={i} className="text-sm text-muted-foreground">• {rule}</p>
+          ))}
+        </div>
+
         <p className="text-sm text-muted-foreground">
           These guidelines are based on Scratch's Community Guidelines. You can read the full version here:
         </p>
