@@ -76,7 +76,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  window.open("https://github.com/cattymod/cattymod.github.io/issues/new/choose", "_blank");
+                  window.open("https://forms.gle/wwyN9CySjCCU4CYd6", "_blank");
                 }}
                 className="text-muted-foreground hover:text-destructive transition-colors"
                 aria-label="Report"
