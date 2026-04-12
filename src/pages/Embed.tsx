@@ -3,9 +3,13 @@ import { getProjects, type Project } from "@/lib/projects";
 
 const Embed = () => {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getProjects().then((data) => setProjects(data.slice(0, 3)));
+    getProjects().then((data) => {
+      setProjects(data.slice(0, 3));
+      setLoading(false);
+    });
   }, []);
 
   return (
