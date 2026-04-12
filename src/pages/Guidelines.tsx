@@ -50,7 +50,7 @@ const Guidelines = () => (
             "Don't publish empty or unfinished projects (such as blank screens or test uploads).",
             "Don't publish edits or copies of CattyMod error or system projects.",
             "Don't publish projects that promote hate, harassment, or discrimination.",
-            "Don't publish projects mainly made to ask for likes, favorites, or follows.",
+            "Don't publish projects mainly made to ask for likes or follows.",
             "Don't spam the same or very similar projects repeatedly.",
             "Don't upload clickbait or misleading titles, thumbnails, or descriptions.",
             "Don't reupload someone else's project without meaningful changes or credit.",
