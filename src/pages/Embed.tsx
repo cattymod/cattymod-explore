@@ -12,6 +12,19 @@ const Embed = () => {
     });
   }, []);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#182125" }}>
+        <img
+          src="https://cattymod.app/assets/Rolling@1x-1.0s-200px-200px.gif"
+          alt="Loading..."
+          className="w-12 h-12"
+          style={{ filter: "brightness(0) invert(1)" }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen p-4" style={{ background: "#182125", color: "#e2e8f0" }}>
       <div className="flex items-center justify-between mb-3">
