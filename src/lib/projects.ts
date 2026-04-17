@@ -76,8 +76,7 @@ export async function addProject(data: {
     .getPublicUrl(sb3Path);
 
   // Upload thumbnail if provided
-  let thumbnailUrl =
-    "https://static.wikia.nocookie.net/zgamerguys/images/c/cb/Scratch_Default_Profile.png/revision/latest/thumbnail/width/360/height/360?cb=20230303174158";
+  let thumbnailUrl = "/default-thumbnail.png";
 
   if (data.thumbnailFile) {
     const thumbPath = `${projectId}/${data.thumbnailFile.name}`;
