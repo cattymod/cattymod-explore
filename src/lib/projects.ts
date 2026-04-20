@@ -11,6 +11,7 @@ export interface Project {
   created_at: string;
   sb3_url: string;
   sb3_filename: string;
+  owner_id?: string | null;
 }
 
 const VISITOR_ID_KEY = "cattymod_visitor_id";
@@ -52,7 +53,54 @@ export async function getProjects(): Promise<Project[]> {
     created_at: p.created_at,
     sb3_url: p.sb3_url || "",
     sb3_filename: p.sb3_filename || "",
+    owner_id: p.owner_id ?? null,
   }));
+}
+
+export async function updateProject(
+  id: string,
+  patch: {
+    name?: string;
+    description?: string;
+    extensions?: string;
+    thumbnailFile?: File | null;
+    sb3File?: File | null;
+  }
+): Promise<void> {
+  const update: any = {};
+  if (patch.name !== undefined) update.name = patch.name;
+  if (patch.description !== undefined) update.description = patch.description;
+  if (patch.extensions !== undefined) update.extensions = patch.extensions;
+
+  if (patch.thumbnailFile) {
+    const path = `${id}/${patch.thumbnailFile.name}`;
+    const { error } = await supabase.storage
+      .from("project-thumbnails")
+      .upload(path, patch.thumbnailFile, { upsert: true });
+    if (!error) {
+      const { data } = supabase.storage.from("project-thumbnails").getPublicUrl(path);
+      update.thumbnail_url = data.publicUrl;
+    }
+  }
+
+  if (patch.sb3File) {
+    const path = `${id}/${patch.sb3File.name}`;
+    const { error } = await supabase.storage
+      .from("project-files")
+      .upload(path, patch.sb3File, { upsert: true });
+    if (error) throw error;
+    const { data } = supabase.storage.from("project-files").getPublicUrl(path);
+    update.sb3_url = data.publicUrl;
+    update.sb3_filename = patch.sb3File.name;
+  }
+
+  const { error } = await supabase.from("projects").update(update).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  const { error } = await supabase.from("projects").delete().eq("id", id);
+  if (error) throw error;
 }
 
 export async function addProject(data: {
@@ -91,6 +139,8 @@ export async function addProject(data: {
     }
   }
 
+  const { data: userData } = await supabase.auth.getUser();
+
   const { error } = await supabase.from("projects").insert({
     id: projectId,
     name: data.name,
@@ -99,6 +149,7 @@ export async function addProject(data: {
     thumbnail_url: thumbnailUrl,
     sb3_url: sb3UrlData.publicUrl,
     sb3_filename: data.sb3File.name,
+    owner_id: userData.user?.id ?? null,
   });
 
   if (error) throw error;
