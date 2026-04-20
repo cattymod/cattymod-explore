@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      collection_projects: {
+        Row: {
+          added_by: string
+          collection_id: string
+          created_at: string
+          id: string
+          project_id: string
+        }
+        Insert: {
+          added_by: string
+          collection_id: string
+          created_at?: string
+          id?: string
+          project_id: string
+        }
+        Update: {
+          added_by?: string
+          collection_id?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_projects_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collections: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          owner_id: string
+          thumbnail_url: string
+          updated_at: string
+          who_can_add: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          owner_id: string
+          thumbnail_url?: string
+          updated_at?: string
+          who_can_add?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          thumbnail_url?: string
+          updated_at?: string
+          who_can_add?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -78,6 +150,7 @@ export type Database = {
           id: string
           likes: number
           name: string
+          owner_id: string | null
           sb3_filename: string
           sb3_url: string
           thumbnail_url: string
@@ -90,6 +163,7 @@ export type Database = {
           id?: string
           likes?: number
           name: string
+          owner_id?: string | null
           sb3_filename?: string
           sb3_url?: string
           thumbnail_url?: string
@@ -102,6 +176,7 @@ export type Database = {
           id?: string
           likes?: number
           name?: string
+          owner_id?: string | null
           sb3_filename?: string
           sb3_url?: string
           thumbnail_url?: string

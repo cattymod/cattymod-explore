@@ -6,9 +6,10 @@ import ProjectDetailModal from "./ProjectDetailModal";
 interface Props {
   project: Project;
   onToggleLike: (id: string) => void;
+  onChanged?: () => void;
 }
 
-const ProjectCard = ({ project, onToggleLike }: Props) => {
+const ProjectCard = ({ project, onToggleLike, onChanged }: Props) => {
   const [showDownload, setShowDownload] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -92,6 +93,7 @@ const ProjectCard = ({ project, onToggleLike }: Props) => {
           project={project}
           onClose={() => setShowDetail(false)}
           onToggleLike={onToggleLike}
+          onChanged={onChanged}
         />
       )}
     </>

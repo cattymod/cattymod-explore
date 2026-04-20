@@ -4,25 +4,22 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/useAuth";
 
 import Index from "./pages/Index.tsx";
 import Upload from "./pages/Upload.tsx";
 import Guidelines from "./pages/Guidelines.tsx";
 import Embed from "./pages/Embed.tsx";
+import Auth from "./pages/Auth.tsx";
+import Collections from "./pages/Collections.tsx";
+import CollectionDetail from "./pages/CollectionDetail.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
 const App = () => {
   useEffect(() => {
-    // Send "Connected" to parent window (cattymod.app)
-    window.parent?.postMessage(
-      {
-        action: "status",
-        message: "Connected"
-      },
-      "*"
-    );
+    window.parent?.postMessage({ action: "status", message: "Connected" }, "*");
   }, []);
 
   return (
@@ -32,13 +29,18 @@ const App = () => {
         <Sonner />
 
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/upload" element={<Upload />} />
-            <Route path="/guidelines" element={<Guidelines />} />
-            <Route path="/embed" element={<Embed />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <AuthProvider>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/upload" element={<Upload />} />
+              <Route path="/guidelines" element={<Guidelines />} />
+              <Route path="/embed" element={<Embed />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/collections" element={<Collections />} />
+              <Route path="/collections/:id" element={<CollectionDetail />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
