@@ -304,14 +304,15 @@ const CollectionDetail = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg bg-background border border-input text-sm text-foreground mb-3 focus:outline-none focus:ring-2 focus:ring-ring"
               />
-              <div className="overflow-y-auto flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3 pr-1">
+              <div className="overflow-y-auto flex-1 min-h-0 pr-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-1">
                 {filteredAvailable.map((p) => {
                   const sel = selected.has(p.id);
                   return (
                     <button
                       key={p.id}
                       onClick={() => toggleSelect(p.id)}
-                      className={`text-left rounded-lg overflow-hidden border-2 transition-all ${
+                      className={`text-left rounded-lg overflow-hidden border-2 transition-all bg-background ${
                         sel ? "border-primary" : "border-border"
                       }`}
                     >
@@ -319,11 +320,12 @@ const CollectionDetail = () => {
                         <img src={p.thumbnail_url} alt={p.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="p-2">
-                        <p className="text-xs font-bold truncate text-card-foreground">{p.name}</p>
+                        <p className="text-xs font-bold text-card-foreground break-words leading-tight line-clamp-2" title={p.name}>{p.name}</p>
                       </div>
                     </button>
                   );
                 })}
+                </div>
                 {filteredAvailable.length === 0 && (
                   <p className="text-sm text-muted-foreground col-span-full text-center py-8">
                     No projects available.
