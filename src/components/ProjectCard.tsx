@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart, Flag } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import ProjectDetailModal from "./ProjectDetailModal";
@@ -7,9 +8,10 @@ interface Props {
   project: Project;
   onToggleLike: (id: string) => void;
   onChanged?: () => void;
+  ownerUsername?: string | null;
 }
 
-const ProjectCard = ({ project, onToggleLike, onChanged }: Props) => {
+const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props) => {
   const [showDownload, setShowDownload] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -46,6 +48,17 @@ const ProjectCard = ({ project, onToggleLike, onChanged }: Props) => {
         </div>
         <div className="p-3">
           <h3 className="font-heading font-bold text-sm truncate text-card-foreground">{project.name}</h3>
+          {ownerUsername ? (
+            <Link
+              to={`/users/${ownerUsername}`}
+              onClick={(e) => e.stopPropagation()}
+              className="text-xs text-muted-foreground hover:text-primary transition-colors block truncate mt-0.5"
+            >
+              By @{ownerUsername}
+            </Link>
+          ) : project.owner_id ? null : (
+            <p className="text-xs text-muted-foreground/70 italic mt-0.5">By anonymous</p>
+          )}
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
           <div className="flex items-center justify-between mt-2">
             {project.extensions && (

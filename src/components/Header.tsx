@@ -1,13 +1,35 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Upload, ScrollText, FolderHeart, LogIn, LogOut } from "lucide-react";
+import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown } from "lucide-react";
 import cattyIcon from "@/assets/cattymod-icon.png";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { DEFAULT_AVATAR, getMyProfile, type Profile } from "@/lib/profiles";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const Header = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setProfile(null);
+      return;
+    }
+    let cancelled = false;
+    getMyProfile().then((p) => {
+      if (!cancelled) setProfile(p);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -45,14 +67,37 @@ const Header = () => {
             <span className="hidden sm:inline">Upload</span>
           </Link>
           {user ? (
-            <button
-              onClick={signOut}
-              className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
-              aria-label="Sign out"
-            >
-              <LogOut size={16} />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-1.5 text-sm font-semibold text-foreground hover:text-primary transition-colors">
+                  <img
+                    src={profile?.avatar_url || DEFAULT_AVATAR}
+                    alt=""
+                    className="w-6 h-6 rounded-full object-cover border border-border"
+                  />
+                  <span className="hidden sm:inline max-w-[120px] truncate">
+                    {profile?.username ? `@${profile.username}` : "Account"}
+                  </span>
+                  <ChevronDown size={14} />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-48 p-1">
+                {profile?.username && (
+                  <Link
+                    to={`/users/${profile.username}`}
+                    className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-foreground hover:bg-secondary"
+                  >
+                    <UserIcon size={14} /> Profile
+                  </Link>
+                )}
+                <button
+                  onClick={signOut}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-foreground hover:bg-secondary"
+                >
+                  <LogOut size={14} /> Sign Out
+                </button>
+              </PopoverContent>
+            </Popover>
           ) : (
             <Link
               to="/auth"

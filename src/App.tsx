@@ -13,6 +13,8 @@ import Embed from "./pages/Embed.tsx";
 import Auth from "./pages/Auth.tsx";
 import Collections from "./pages/Collections.tsx";
 import CollectionDetail from "./pages/CollectionDetail.tsx";
+import Profile from "./pages/Profile.tsx";
+import UsernamePrompt from "./components/UsernamePrompt";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -38,8 +40,10 @@ const App = () => {
               <Route path="/auth" element={<Auth />} />
               <Route path="/collections" element={<Collections />} />
               <Route path="/collections/:id" element={<CollectionDetail />} />
+              <Route path="/users/:username" element={<Profile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <UsernamePrompt />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
