@@ -168,13 +168,6 @@ const ProfilePage = () => {
     }
   };
 
-  const openProject = (p: Project) => {
-    window.open(
-      `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`,
-      "_blank"
-    );
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -205,84 +198,213 @@ const ProfilePage = () => {
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
 
-        {/* Header */}
+        {/* Profile header */}
         <div className="flex flex-col sm:flex-row gap-5 items-start bg-card border border-border rounded-xl p-5">
           <div className="relative">
             <img
               src={profile.avatar_url || DEFAULT_AVATAR}
-              className="w-24 h-24 rounded-full"
+              alt={profile.username ?? "avatar"}
+              className="w-24 h-24 rounded-full object-cover border-2 border-border"
             />
             {isMe && (
-              <label className="absolute bottom-0 right-0 cursor-pointer">
-                {avatarUploading ? <Loader2 size={14} /> : <Pencil size={14} />}
-                <input type="file" className="hidden" onChange={onAvatar} />
+              <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer hover:opacity-90">
+                {avatarUploading ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
+                <input type="file" accept="image/*" className="hidden" onChange={onAvatar} />
               </label>
             )}
           </div>
 
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">@{profile.username}</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="font-heading font-extrabold text-2xl text-foreground">
+              @{profile.username}
+            </h1>
+
+            <div className="flex gap-4 mt-1.5 text-sm text-muted-foreground">
+              <span>
+                <strong className="text-foreground">{followers}</strong> followers
+              </span>
+              <span>
+                <strong className="text-foreground">{following}</strong> following
+              </span>
+            </div>
 
             {!editing ? (
-              <p className="mt-2">{profile.bio || "No description yet."}</p>
+              <p className="text-sm text-foreground/80 mt-3 whitespace-pre-wrap">
+                {profile.bio || (
+                  <span className="text-muted-foreground italic">No description yet.</span>
+                )}
+              </p>
             ) : (
-              <textarea
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                className="w-full mt-2 border p-2 rounded"
-              />
+              <div className="mt-3">
+                <textarea
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm h-24 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  placeholder="Tell people about yourself..."
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  maxLength={500}
+                />
+              </div>
             )}
           </div>
 
-          {isMe && (
-            !editing ? (
-              <button onClick={() => setEditing(true)}>Edit Profile</button>
+          <div className="flex flex-col gap-2 shrink-0">
+            {isMe ? (
+              !editing ? (
+                <button
+                  onClick={() => setEditing(true)}
+                  className="px-4 py-2 rounded-lg border border-input text-foreground text-sm font-semibold hover:bg-secondary"
+                >
+                  Edit Profile
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={saveProfile}
+                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditing(false);
+                      setBio(profile.bio ?? "");
+                    }}
+                    className="px-4 py-2 rounded-lg border border-input text-foreground text-sm font-semibold"
+                  >
+                    Cancel
+                  </button>
+                </>
+              )
             ) : (
-              <>
-                <button onClick={saveProfile}>Save</button>
-                <button onClick={() => setEditing(false)}>Cancel</button>
-              </>
-            )
-          )}
+              <button
+                onClick={toggleFollow}
+                disabled={followBusy}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 ${
+                  iFollow
+                    ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                    : "bg-primary text-primary-foreground hover:opacity-90"
+                }`}
+              >
+                {iFollow ? <UserCheck size={16} /> : <UserPlus size={16} />}
+                {iFollow ? "Following" : "Follow"}
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mt-6">
-          <button onClick={() => setTab("projects")}>Projects</button>
-          <button onClick={() => setTab("studios")}>My Studios</button>
-          <button onClick={() => setTab("about")}>About</button>
+        <div className="flex gap-1 mt-6 border-b border-border">
+          {(
+            [
+              ["projects", "Projects"],
+              ["studios", "My Studios"],
+              ["about", "About"],
+            ] as [Tab, string][]
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setTab(k)}
+              className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+                tab === k
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        {/* Projects */}
-        {tab === "projects" && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-            {projects.map((p) => (
-              <div key={p.id} onClick={() => openProject(p)} className="cursor-pointer">
-                <img src={p.thumbnail_url} />
-                <p>{p.name}</p>
+        <div className="mt-5">
+          {tab === "projects" && (
+            projects.length === 0 ? (
+              <p className="text-muted-foreground text-center py-12">No projects yet.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {projects.map((p) => (
+                  <div
+                    key={p.id}
+                    onClick={() =>
+                      window.open(
+                        `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`,
+                        "_blank"
+                      )
+                    }
+                    className="rounded-lg overflow-hidden bg-card border border-border cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    <div className="aspect-square overflow-hidden">
+                      <img
+                        src={p.thumbnail_url}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="p-3">
+                      <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
+                        {p.name}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1">{p.likes} ❤</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )
+          )}
 
-        {/* Studios */}
-        {tab === "studios" && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-            {collections.map((c) => (
-              <Link key={c.id} to={`/collections/${c.id}`}>
-                <img src={c.thumbnail_url} />
-                <p>{c.name}</p>
-              </Link>
-            ))}
-          </div>
-        )}
+          {tab === "studios" && (
+            collections.length === 0 ? (
+              <p className="text-muted-foreground text-center py-12">No studios yet.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {collections.map((c) => (
+                  <Link
+                    key={c.id}
+                    to={`/collections/${c.id}`}
+                    className="group rounded-lg overflow-hidden bg-card border border-border hover:shadow-md transition-shadow"
+                  >
+                    <div className="aspect-square overflow-hidden">
+                      <img
+                        src={c.thumbnail_url}
+                        alt={c.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="p-3">
+                      <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
+                        {c.name}
+                      </h3>
+                      <div className="flex items-center justify-between mt-1.5">
+                        <span className="text-xs text-muted-foreground">
+                          {c.project_count ?? 0} projects
+                        </span>
+                        {c.who_can_add === "everyone" ? (
+                          <Globe size={12} className="text-muted-foreground" />
+                        ) : (
+                          <Lock size={12} className="text-muted-foreground" />
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )
+          )}
 
-        {/* About */}
-        {tab === "about" && (
-          <div className="mt-4">
-            <p>{profile.bio}</p>
-          </div>
-        )}
+          {tab === "about" && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-heading font-bold text-foreground mb-2">About</h3>
+              <p className="text-sm text-foreground/80 whitespace-pre-wrap">
+                {profile.bio || (
+                  <span className="text-muted-foreground italic">
+                    This user hasn't written a description yet.
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
+        </div>
 
       </main>
     </div>
