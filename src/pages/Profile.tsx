@@ -38,10 +38,8 @@ const ProfilePage = () => {
   const [iFollow, setIFollow] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
 
-  // edit state
   const [editing, setEditing] = useState(false);
   const [bio, setBio] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [avatarUploading, setAvatarUploading] = useState(false);
 
   const isMe = !!user && !!profile && user.id === profile.user_id;
@@ -52,16 +50,18 @@ const ProfilePage = () => {
       setLoading(true);
       setNotFound(false);
       if (!username) return;
+
       const p = await getProfileByUsername(username);
       if (cancelled) return;
+
       if (!p) {
         setNotFound(true);
         setLoading(false);
         return;
       }
+
       setProfile(p);
       setBio(p.bio ?? "");
-      setDisplayName(p.display_name ?? "");
 
       const [{ data: projs }, { data: cols }, counts, follows] = await Promise.all([
         supabase
@@ -79,6 +79,7 @@ const ProfilePage = () => {
       ]);
 
       if (cancelled) return;
+
       setProjects(
         (projs || []).map((x: any) => ({
           id: x.id,
@@ -94,17 +95,20 @@ const ProfilePage = () => {
           owner_id: x.owner_id ?? null,
         }))
       );
+
       setCollections(
         (cols || []).map((c: any) => ({
           ...c,
           project_count: c.collection_projects?.[0]?.count ?? 0,
         }))
       );
+
       setFollowers(counts.followers);
       setFollowing(counts.following);
       setIFollow(follows);
       setLoading(false);
     })();
+
     return () => {
       cancelled = true;
     };
@@ -116,6 +120,7 @@ const ProfilePage = () => {
       return;
     }
     if (!profile) return;
+
     setFollowBusy(true);
     try {
       if (iFollow) {
@@ -137,6 +142,7 @@ const ProfilePage = () => {
   const onAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f || !profile) return;
+
     setAvatarUploading(true);
     try {
       const url = await uploadAvatar(f);
@@ -153,13 +159,20 @@ const ProfilePage = () => {
   const saveProfile = async () => {
     if (!profile) return;
     try {
-      await updateMyProfile({ bio: bio.trim(), display_name: displayName.trim() });
-      setProfile({ ...profile, bio: bio.trim(), display_name: displayName.trim() });
+      await updateMyProfile({ bio: bio.trim() });
+      setProfile({ ...profile, bio: bio.trim() });
       setEditing(false);
       toast.success("Profile saved");
     } catch (e: any) {
       toast.error(e.message ?? "Failed");
     }
+  };
+
+  const openProject = (p: Project) => {
+    window.open(
+      `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`,
+      "_blank"
+    );
   };
 
   if (loading) {
@@ -191,7 +204,6 @@ const ProfilePage = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
-        {/* Profile header */}
         <div className="flex flex-col sm:flex-row gap-5 items-start bg-card border border-border rounded-xl p-5">
           <div className="relative">
             <img
@@ -200,209 +212,47 @@ const ProfilePage = () => {
               className="w-24 h-24 rounded-full object-cover border-2 border-border"
             />
             {isMe && (
-              <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer hover:opacity-90">
+              <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer">
                 {avatarUploading ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
-                <input type="file" accept="image/*" className="hidden" onChange={onAvatar} />
+                <input type="file" className="hidden" onChange={onAvatar} />
               </label>
             )}
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-heading font-extrabold text-2xl text-foreground">
-                @{profile.username}
-              </h1>
-              {profile.display_name && (
-                <span className="text-muted-foreground text-sm">
-                  {profile.display_name}
-                </span>
-              )}
-            </div>
-            <div className="flex gap-4 mt-1.5 text-sm text-muted-foreground">
-              <span>
-                <strong className="text-foreground">{followers}</strong> followers
-              </span>
-              <span>
-                <strong className="text-foreground">{following}</strong> following
-              </span>
-            </div>
+
+          <div className="flex-1">
+            <h1 className="font-heading font-extrabold text-2xl">@{profile.username}</h1>
+
             {!editing ? (
-              <p className="text-sm text-foreground/80 mt-3 whitespace-pre-wrap">
-                {profile.bio || (
-                  <span className="text-muted-foreground italic">No description yet.</span>
-                )}
+              <p className="mt-3 text-sm">
+                {profile.bio || "No description yet."}
               </p>
             ) : (
-              <div className="mt-3 space-y-2">
-                <input
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Display name"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  maxLength={50}
-                />
-                <textarea
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm h-24 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Tell people about yourself..."
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  maxLength={500}
-                />
-              </div>
+              <textarea
+                className="w-full mt-3 p-2 border rounded"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+              />
             )}
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
-            {isMe ? (
-              !editing ? (
-                <button
-                  onClick={() => setEditing(true)}
-                  className="px-4 py-2 rounded-lg border border-input text-foreground text-sm font-semibold hover:bg-secondary"
-                >
-                  Edit Profile
-                </button>
-              ) : (
-                <>
-                  <button
-                    onClick={saveProfile}
-                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={() => {
-                      setEditing(false);
-                      setBio(profile.bio ?? "");
-                      setDisplayName(profile.display_name ?? "");
-                    }}
-                    className="px-4 py-2 rounded-lg border border-input text-foreground text-sm font-semibold"
-                  >
-                    Cancel
-                  </button>
-                </>
-              )
-            ) : (
-              <button
-                onClick={toggleFollow}
-                disabled={followBusy}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 ${
-                  iFollow
-                    ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                    : "bg-primary text-primary-foreground hover:opacity-90"
-                }`}
+        </div>
+
+        {/* PROJECTS */}
+        {tab === "projects" && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+            {projects.map((p) => (
+              <div
+                key={p.id}
+                onClick={() => openProject(p)}
+                className="cursor-pointer rounded-lg overflow-hidden border bg-card hover:shadow-md"
               >
-                {iFollow ? <UserCheck size={16} /> : <UserPlus size={16} />}
-                {iFollow ? "Following" : "Follow"}
-              </button>
-            )}
+                <img src={p.thumbnail_url} className="w-full aspect-square object-cover" />
+                <div className="p-2">
+                  <p className="text-sm font-bold truncate">{p.name}</p>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-1 mt-6 border-b border-border">
-          {(
-            [
-              ["projects", "Projects"],
-              ["studios", "My Studios"],
-              ["about", "About"],
-            ] as [Tab, string][]
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              onClick={() => setTab(k)}
-              className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
-                tab === k
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-5">
-          {tab === "projects" && (
-            projects.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12">No projects yet.</p>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {projects.map((p) => (
-                  <div
-                    key={p.id}
-                    className="rounded-lg overflow-hidden bg-card border border-border"
-                  >
-                    <div className="aspect-square overflow-hidden">
-                      <img
-                        src={p.thumbnail_url}
-                        alt={p.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="p-3">
-                      <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
-                        {p.name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-1">{p.likes} ❤</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )
-          )}
-
-          {tab === "studios" && (
-            collections.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12">No studios yet.</p>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {collections.map((c) => (
-                  <Link
-                    key={c.id}
-                    to={`/collections/${c.id}`}
-                    className="group rounded-lg overflow-hidden bg-card border border-border hover:shadow-md transition-shadow"
-                  >
-                    <div className="aspect-square overflow-hidden">
-                      <img
-                        src={c.thumbnail_url}
-                        alt={c.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="p-3">
-                      <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
-                        {c.name}
-                      </h3>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="text-xs text-muted-foreground">
-                          {c.project_count ?? 0} projects
-                        </span>
-                        {c.who_can_add === "everyone" ? (
-                          <Globe size={12} className="text-muted-foreground" />
-                        ) : (
-                          <Lock size={12} className="text-muted-foreground" />
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )
-          )}
-
-          {tab === "about" && (
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="font-heading font-bold text-foreground mb-2">About</h3>
-              <p className="text-sm text-foreground/80 whitespace-pre-wrap">
-                {profile.bio || (
-                  <span className="text-muted-foreground italic">
-                    This user hasn't written a description yet.
-                  </span>
-                )}
-              </p>
-            </div>
-          )}
-        </div>
+        )}
       </main>
     </div>
   );
