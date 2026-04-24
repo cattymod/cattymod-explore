@@ -3,15 +3,24 @@ import { Search } from "lucide-react";
 import Header from "@/components/Header";
 import ProjectCard from "@/components/ProjectCard";
 import { getProjects, toggleLike, type Project } from "@/lib/projects";
+import { getProfilesByUserIds } from "@/lib/profiles";
 
 const Index = () => {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [usernames, setUsernames] = useState<Record<string, string | null>>({});
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
   const loadProjects = useCallback(async () => {
     const data = await getProjects();
     setProjects(data);
+    const ownerIds = data.map((p) => p.owner_id).filter(Boolean) as string[];
+    const profileMap = await getProfilesByUserIds(ownerIds);
+    const map: Record<string, string | null> = {};
+    Object.values(profileMap).forEach((p) => {
+      map[p.user_id] = p.username;
+    });
+    setUsernames(map);
     setLoading(false);
   }, []);
 
@@ -63,7 +72,13 @@ const Index = () => {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {filtered.map((p) => (
-              <ProjectCard key={p.id} project={p} onToggleLike={handleToggleLike} onChanged={loadProjects} />
+              <ProjectCard
+                key={p.id}
+                project={p}
+                onToggleLike={handleToggleLike}
+                onChanged={loadProjects}
+                ownerUsername={p.owner_id ? usernames[p.owner_id] ?? null : null}
+              />
             ))}
           </div>
         )}
