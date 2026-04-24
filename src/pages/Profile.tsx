@@ -204,55 +204,86 @@ const ProfilePage = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
+
+        {/* Header */}
         <div className="flex flex-col sm:flex-row gap-5 items-start bg-card border border-border rounded-xl p-5">
           <div className="relative">
             <img
               src={profile.avatar_url || DEFAULT_AVATAR}
-              alt={profile.username ?? "avatar"}
-              className="w-24 h-24 rounded-full object-cover border-2 border-border"
+              className="w-24 h-24 rounded-full"
             />
             {isMe && (
-              <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer">
-                {avatarUploading ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
+              <label className="absolute bottom-0 right-0 cursor-pointer">
+                {avatarUploading ? <Loader2 size={14} /> : <Pencil size={14} />}
                 <input type="file" className="hidden" onChange={onAvatar} />
               </label>
             )}
           </div>
 
           <div className="flex-1">
-            <h1 className="font-heading font-extrabold text-2xl">@{profile.username}</h1>
+            <h1 className="text-2xl font-bold">@{profile.username}</h1>
 
             {!editing ? (
-              <p className="mt-3 text-sm">
-                {profile.bio || "No description yet."}
-              </p>
+              <p className="mt-2">{profile.bio || "No description yet."}</p>
             ) : (
               <textarea
-                className="w-full mt-3 p-2 border rounded"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
+                className="w-full mt-2 border p-2 rounded"
               />
             )}
           </div>
+
+          {isMe && (
+            !editing ? (
+              <button onClick={() => setEditing(true)}>Edit Profile</button>
+            ) : (
+              <>
+                <button onClick={saveProfile}>Save</button>
+                <button onClick={() => setEditing(false)}>Cancel</button>
+              </>
+            )
+          )}
         </div>
 
-        {/* PROJECTS */}
+        {/* Tabs */}
+        <div className="flex gap-4 mt-6">
+          <button onClick={() => setTab("projects")}>Projects</button>
+          <button onClick={() => setTab("studios")}>My Studios</button>
+          <button onClick={() => setTab("about")}>About</button>
+        </div>
+
+        {/* Projects */}
         {tab === "projects" && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
             {projects.map((p) => (
-              <div
-                key={p.id}
-                onClick={() => openProject(p)}
-                className="cursor-pointer rounded-lg overflow-hidden border bg-card hover:shadow-md"
-              >
-                <img src={p.thumbnail_url} className="w-full aspect-square object-cover" />
-                <div className="p-2">
-                  <p className="text-sm font-bold truncate">{p.name}</p>
-                </div>
+              <div key={p.id} onClick={() => openProject(p)} className="cursor-pointer">
+                <img src={p.thumbnail_url} />
+                <p>{p.name}</p>
               </div>
             ))}
           </div>
         )}
+
+        {/* Studios */}
+        {tab === "studios" && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            {collections.map((c) => (
+              <Link key={c.id} to={`/collections/${c.id}`}>
+                <img src={c.thumbnail_url} />
+                <p>{c.name}</p>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* About */}
+        {tab === "about" && (
+          <div className="mt-4">
+            <p>{profile.bio}</p>
+          </div>
+        )}
+
       </main>
     </div>
   );
