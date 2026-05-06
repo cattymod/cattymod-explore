@@ -57,7 +57,7 @@ const Guidelines = () => (
             "Don't flood the Explore page with low-effort projects.",
             "Don't upload projects that are only advertisements or self-promotion without real content.",
             "Don't abuse bugs, glitches, or exploits in CattyMod.",
-            "Don't upload anything copyrighted (music, images, characters, or other assets you don't have permission to use).",
+            "Don't upload anything copyrighted (music, images, characters, or other assets you don't have permission to use). However, you are allowed to use Dango, the default sprite.",,
           ].map((rule, i) => (
             <p key={i} className="text-sm text-muted-foreground">• {rule}</p>
           ))}
