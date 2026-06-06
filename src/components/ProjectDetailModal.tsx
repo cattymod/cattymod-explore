@@ -15,6 +15,7 @@ interface Props {
 
 const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props) => {
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
   const [animating, setAnimating] = useState(false);
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(false);
