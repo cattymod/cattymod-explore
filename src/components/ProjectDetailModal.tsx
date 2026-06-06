@@ -28,7 +28,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
   const sb3Ref = useRef<HTMLInputElement>(null);
   const thumbRef = useRef<HTMLInputElement>(null);
 
-  const isOwner = !!user && !!project.owner_id && user.id === project.owner_id;
+  const isOwner = (!!user && !!project.owner_id && user.id === project.owner_id) || isAdmin;
 
   useEffect(() => {
     setVisible(true);
