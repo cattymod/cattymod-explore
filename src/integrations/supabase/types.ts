@@ -213,8 +213,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      decrement_likes: { Args: { p_id: string }; Returns: undefined }
-      increment_likes: { Args: { p_id: string }; Returns: undefined }
+      toggle_project_like: {
+        Args: { p_project_id: string; p_visitor_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
