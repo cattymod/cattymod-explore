@@ -3,6 +3,7 @@ import { Heart, X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-r
 import type { Project } from "@/lib/projects";
 import { updateProject, deleteProject } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 
 interface Props {
