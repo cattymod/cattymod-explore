@@ -157,9 +157,19 @@ export async function addProject(data: {
 
 export async function toggleLike(id: string): Promise<void> {
   const visitorId = getVisitorId();
-  const { error } = await supabase.rpc("toggle_project_like" as any, {
-    p_project_id: id,
-    p_visitor_id: visitorId,
-  });
-  if (error) throw error;
+
+  const { data: existing } = await supabase
+    .from("project_likes")
+    .select("id")
+    .eq("project_id", id)
+    .eq("visitor_id", visitorId)
+    .maybeSingle();
+
+  if (existing) {
+    await supabase.from("project_likes").delete().eq("id", existing.id);
+    await supabase.rpc("decrement_likes" as any, { p_id: id });
+  } else {
+    await supabase.from("project_likes").insert({ project_id: id, visitor_id: visitorId });
+    await supabase.rpc("increment_likes" as any, { p_id: id });
+  }
 }

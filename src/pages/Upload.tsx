@@ -1,13 +1,11 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { Upload as UploadIcon, LogIn } from "lucide-react";
+import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { Upload as UploadIcon } from "lucide-react";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
-import { useAuth } from "@/hooks/useAuth";
 
 const Upload = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
@@ -62,31 +60,10 @@ const Upload = () => {
   const inputClass =
     "w-full px-3 py-2.5 rounded-lg bg-card border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm";
 
-  if (!loading && !user) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container max-w-lg mx-auto px-4 py-16 text-center">
-          <h2 className="font-heading font-extrabold text-2xl text-foreground mb-3">Sign in to share</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            You need an account to upload projects to CattyMod.
-          </p>
-          <Link
-            to="/auth"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
-          >
-            <LogIn size={16} /> Sign In
-          </Link>
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-lg mx-auto px-4 py-8">
-
         <h2 className="font-heading font-extrabold text-2xl text-foreground mb-6">Share Your Project</h2>
 
         <div className="space-y-4">
