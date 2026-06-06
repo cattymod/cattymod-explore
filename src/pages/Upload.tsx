@@ -1,11 +1,13 @@
-import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { Upload as UploadIcon } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Upload as UploadIcon, LogIn } from "lucide-react";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
+import { useAuth } from "@/hooks/useAuth";
 
 const Upload = () => {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
