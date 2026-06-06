@@ -3,6 +3,7 @@ import { Heart, X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-r
 import type { Project } from "@/lib/projects";
 import { updateProject, deleteProject } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props) => {
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
   const [animating, setAnimating] = useState(false);
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -26,7 +28,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
   const sb3Ref = useRef<HTMLInputElement>(null);
   const thumbRef = useRef<HTMLInputElement>(null);
 
-  const isOwner = !!user && !!project.owner_id && user.id === project.owner_id;
+  const isOwner = (!!user && !!project.owner_id && user.id === project.owner_id) || isAdmin;
 
   useEffect(() => {
     setVisible(true);
