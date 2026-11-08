@@ -141,6 +141,7 @@ const ProfilePage = () => {
 
   const onAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f || !profile) return;
 
     setAvatarUploading(true);
@@ -209,7 +210,7 @@ const ProfilePage = () => {
             {isMe && (
               <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer hover:opacity-90">
                 {avatarUploading ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
-                <input type="file" accept="image/*" className="hidden" onChange={onAvatar} />
+                <input type="file" accept="image/*" aria-label="Change profile picture" disabled={avatarUploading} className="hidden" onChange={onAvatar} />
               </label>
             )}
           </div>

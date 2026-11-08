@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { Search } from "lucide-react";
 import Header from "@/components/Header";
+import PadletMigrationCard from "@/components/PadletMigrationCard";
 import ProjectCard from "@/components/ProjectCard";
 import { getProjects, toggleLike, type Project } from "@/lib/projects";
 import { getProfilesByUserIds } from "@/lib/profiles";
@@ -56,6 +57,18 @@ const Index = () => {
           />
         </div>
 
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <PadletMigrationCard />
+          {!loading && filtered.map((p) => (
+            <ProjectCard
+              key={p.id}
+              project={p}
+              onToggleLike={handleToggleLike}
+              onChanged={loadProjects}
+              ownerUsername={p.owner_id ? usernames[p.owner_id] ?? null : null}
+            />
+          ))}
+        </div>
         {loading ? (
           <div className="text-center py-20">
             <p className="text-muted-foreground">Loading projects...</p>
@@ -69,19 +82,7 @@ const Index = () => {
               <p className="text-muted-foreground text-sm mt-2">Projects shared to CattyMod will appear here.</p>
             )}
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {filtered.map((p) => (
-              <ProjectCard
-                key={p.id}
-                project={p}
-                onToggleLike={handleToggleLike}
-                onChanged={loadProjects}
-                ownerUsername={p.owner_id ? usernames[p.owner_id] ?? null : null}
-              />
-            ))}
-          </div>
-        )}
+        ) : null}
       </main>
     </div>
   );

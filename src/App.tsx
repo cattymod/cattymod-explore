@@ -8,7 +8,6 @@ import { AuthProvider } from "@/hooks/useAuth";
 
 import Index from "./pages/Index.tsx";
 import Upload from "./pages/Upload.tsx";
-import Guidelines from "./pages/Guidelines.tsx";
 import Embed from "./pages/Embed.tsx";
 import Auth from "./pages/Auth.tsx";
 import Collections from "./pages/Collections.tsx";
@@ -35,7 +34,6 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/upload" element={<Upload />} />
-              <Route path="/guidelines" element={<Guidelines />} />
               <Route path="/embed" element={<Embed />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/collections" element={<Collections />} />

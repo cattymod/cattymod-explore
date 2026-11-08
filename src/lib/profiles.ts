@@ -87,15 +87,17 @@ export async function updateMyProfile(patch: {
     .update(patch)
     .eq("user_id", u.user.id);
   if (error) throw error;
+  window.dispatchEvent(new Event("profile-updated"));
 }
 
 export async function uploadAvatar(file: File): Promise<string> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Not signed in");
-  const path = `avatars/${u.user.id}/${Date.now()}-${file.name}`;
+  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const path = `avatars/${u.user.id}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from("project-thumbnails")
-    .upload(path, file, { upsert: true });
+    .upload(path, file);
   if (error) throw error;
   const { data } = supabase.storage.from("project-thumbnails").getPublicUrl(path);
   return data.publicUrl;
