@@ -1,6 +1,6 @@
 # Community refresh
-- [ ] Clear projects, collections, associated likes and stored project files/thumbnails; preserve profiles and avatars.
-- [ ] Add a pinned Padlet migration guide.
-- [ ] Fix profile picture uploads and verify saving.
-- [ ] Replace the logo and favicon.
-- [ ] Link guidelines externally and remove the old page.
+- [x] Clear projects, collections, associated likes and stored project files/thumbnails; preserve profiles and avatars.
+- [x] Add a pinned Padlet migration guide.
+- [x] Fix profile picture uploads and verify saving.
+- [x] Replace the logo and favicon.
+- [x] Link guidelines externally and remove the old page.

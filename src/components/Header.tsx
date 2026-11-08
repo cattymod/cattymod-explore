@@ -46,7 +46,9 @@ const Header = () => {
     <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-md border-b border-border">
       <div className="container max-w-5xl mx-auto flex items-center gap-3 py-3 px-4">
         <Link to="/" className="flex items-center gap-3">
-          <img src={cattyIcon.url} alt="CattyMod" className="w-9 h-9 object-contain" />
+          <img src={cattyIcon.url} alt="CattyMod" className="w-9 h-9 object-contain" onError={(e) => {
+            if (!e.currentTarget.src.endsWith("/favicon.svg")) e.currentTarget.src = "/favicon.svg";
+          }} />
           <h1 className="font-heading font-extrabold text-xl text-primary">CattyMod Community</h1>
         </Link>
         <div className="ml-auto flex items-center gap-4">
