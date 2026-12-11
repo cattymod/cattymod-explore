@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          body: string
+          channel: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          channel: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       collection_projects: {
         Row: {
           added_by: string
@@ -85,6 +110,80 @@ export type Database = {
           thumbnail_url?: string
           updated_at?: string
           who_can_add?: string
+        }
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          post_id: string | null
+          project_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          project_id?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          project_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          javascript: string
+          section: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          javascript?: string
+          section: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          javascript?: string
+          section?: string
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -173,6 +272,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          category: string
           created_at: string
           description: string
           extensions: string
@@ -187,6 +287,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string
           created_at?: string
           description?: string
           extensions?: string
@@ -200,6 +301,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          category?: string
           created_at?: string
           description?: string
           extensions?: string

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown } from "lucide-react";
+import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import cattyIcon from "@/assets/cattymod.svg.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,14 +45,16 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-md border-b border-border">
-      <div className="container max-w-5xl mx-auto flex items-center gap-3 py-3 px-4">
+      <div className="container max-w-5xl mx-auto flex flex-wrap items-center gap-3 py-3 px-4">
         <Link to="/" className="flex items-center gap-3">
           <img src={cattyIcon.url} alt="CattyMod" className="w-9 h-9 object-contain" onError={(e) => {
             if (!e.currentTarget.src.endsWith("/favicon.svg")) e.currentTarget.src = "/favicon.svg";
           }} />
           <h1 className="font-heading font-extrabold text-xl text-primary">CattyMod Community</h1>
         </Link>
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-3">
+          <Button asChild variant="ghost" size="sm"><Link to="/community/game-jams" aria-label="Community" title="Community"><Users /><span className="hidden lg:inline">Community</span></Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/chat" aria-label="Chat" title="Chat"><MessageCircle /><span className="hidden lg:inline">Chat</span></Link></Button>
           <Link
             to="/collections"
             className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"

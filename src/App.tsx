@@ -15,6 +15,8 @@ import CollectionDetail from "./pages/CollectionDetail.tsx";
 import Profile from "./pages/Profile.tsx";
 import UsernamePrompt from "./components/UsernamePrompt";
 import NotFound from "./pages/NotFound.tsx";
+import Community from "./pages/Community";
+import Chat from "./pages/Chat";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +41,8 @@ const App = () => {
               <Route path="/collections" element={<Collections />} />
               <Route path="/collections/:id" element={<CollectionDetail />} />
               <Route path="/users/:username" element={<Profile />} />
+              <Route path="/community/:section" element={<Community />} />
+              <Route path="/chat" element={<Chat />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <UsernamePrompt />

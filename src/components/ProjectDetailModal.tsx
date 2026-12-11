@@ -5,6 +5,7 @@ import { updateProject, deleteProject } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
+import Comments from "@/components/Comments";
 
 interface Props {
   project: Project;
@@ -89,7 +90,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
       onClick={handleClose}
     >
       <div
-        className={`bg-card rounded-xl shadow-2xl max-w-2xl w-full mx-4 border border-border overflow-hidden transform transition-all duration-300 ${
+        className={`bg-card rounded-xl shadow-2xl max-w-2xl w-full mx-4 border border-border max-h-[90dvh] overflow-y-auto transform transition-all duration-300 ${
           visible ? "scale-100 opacity-100" : "scale-95 opacity-0"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -181,7 +182,6 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                   <input
                     ref={sb3Ref}
                     type="file"
-                    accept=".sb3"
                     className="hidden"
                     onChange={(e) => setSb3File(e.target.files?.[0] ?? null)}
                   />
@@ -189,7 +189,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     onClick={() => sb3Ref.current?.click()}
                     className="text-xs px-2 py-1 rounded-md border border-input text-foreground"
                   >
-                    {sb3File ? `✓ ${sb3File.name}` : "Replace SB3 file"}
+                    {sb3File ? `✓ ${sb3File.name}` : "Replace CMP file"}
                   </button>
                 </div>
               )}
@@ -251,7 +251,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                       className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-secondary text-secondary-foreground hover:opacity-80 transition-opacity"
                     >
                       <Download size={16} />
-                      Download SB3
+                      Download CMP
                     </button>
                     <button
                       onClick={() =>
@@ -271,6 +271,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
             </div>
           </div>
         </div>
+        <Comments projectId={project.id} />
       </div>
     </div>
   );

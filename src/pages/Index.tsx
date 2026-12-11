@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { Search } from "lucide-react";
 import Header from "@/components/Header";
+import CommunityNav from "@/components/CommunityNav";
 import PadletMigrationCard from "@/components/PadletMigrationCard";
 import ProjectCard from "@/components/ProjectCard";
 import { getProjects, toggleLike, type Project } from "@/lib/projects";
@@ -46,6 +47,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
+        <CommunityNav />
         <div className="relative max-w-md mx-auto mb-8">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input

@@ -4,3 +4,8 @@
 - [x] Fix profile picture uploads and verify saving.
 - [x] Replace the logo and favicon.
 - [x] Link guidelines externally and remove the old page.
+# Community sections and CMP uploads
+- [ ] Add project comments and community discussions for game jams, extensions, custom mods and feedback.
+- [ ] Add CattyMod Jr project category and signed-in Help / General Chat.
+- [ ] Validate ZIP-compatible CMP uploads and replacements, regardless of filename.
+- [ ] Verify community posting, chat privacy and upload validation.

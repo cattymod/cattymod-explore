@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { validateProjectArchive } from "@/lib/projectArchive";
 
 export interface Project {
   id: string;
@@ -12,6 +13,7 @@ export interface Project {
   sb3_url: string;
   sb3_filename: string;
   owner_id?: string | null;
+  category?: "cattymod" | "jr";
 }
 
 const VISITOR_ID_KEY = "cattymod_visitor_id";
@@ -54,6 +56,7 @@ export async function getProjects(): Promise<Project[]> {
     sb3_url: p.sb3_url || "",
     sb3_filename: p.sb3_filename || "",
     owner_id: p.owner_id ?? null,
+    category: p.category ?? "cattymod",
   }));
 }
 
@@ -67,6 +70,7 @@ export async function updateProject(
     sb3File?: File | null;
   }
 ): Promise<void> {
+  if (patch.sb3File) await validateProjectArchive(patch.sb3File);
   const update: any = {};
   if (patch.name !== undefined) update.name = patch.name;
   if (patch.description !== undefined) update.description = patch.description;
@@ -109,7 +113,9 @@ export async function addProject(data: {
   extensions: string;
   thumbnailFile: File | null;
   sb3File: File;
+  category?: "cattymod" | "jr";
 }): Promise<void> {
+  await validateProjectArchive(data.sb3File);
   const projectId = crypto.randomUUID();
 
   // Upload SB3
@@ -150,6 +156,7 @@ export async function addProject(data: {
     sb3_url: sb3UrlData.publicUrl,
     sb3_filename: data.sb3File.name,
     owner_id: userData.user?.id ?? null,
+    category: data.category ?? "cattymod",
   });
 
   if (error) throw error;

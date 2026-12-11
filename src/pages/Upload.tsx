@@ -1,11 +1,16 @@
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Upload as UploadIcon } from "lucide-react";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
+import { validateProjectArchive } from "@/lib/projectArchive";
+import { Button } from "@/components/ui/button";
 
 const Upload = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [category, setCategory] = useState<"cattymod" | "jr">(params.get("category") === "jr" ? "jr" : "cattymod");
+  const [validating, setValidating] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
@@ -26,19 +31,25 @@ const Upload = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleSb3 = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSb3 = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && file.name.endsWith(".sb3")) {
+    setSb3File(null);
+    if (!file) return;
+    setValidating(true);
+    try {
+      await validateProjectArchive(file);
       setSb3File(file);
       setError("");
-    } else {
-      setError("Please select a valid .sb3 file.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Not a valid project.");
+    } finally {
+      setValidating(false);
     }
   };
 
   const handleSubmit = async () => {
     if (!name.trim()) return setError("Project name is required.");
-    if (!sb3File) return setError("You must upload an .sb3 file.");
+    if (!sb3File) return setError("You must upload a valid CMP file.");
     setError("");
     setSubmitting(true);
 
@@ -49,6 +60,7 @@ const Upload = () => {
         extensions: extensions.trim(),
         thumbnailFile,
         sb3File,
+        category,
       });
       navigate("/");
     } catch (err: any) {
@@ -67,6 +79,13 @@ const Upload = () => {
         <h2 className="font-heading font-extrabold text-2xl text-foreground mb-6">Share Your Project</h2>
 
         <div className="space-y-4">
+          <div>
+            <label htmlFor="project-category" className="text-sm font-semibold text-foreground mb-1 block">Project section</label>
+            <select id="project-category" value={category} onChange={e => setCategory(e.target.value === "jr" ? "jr" : "cattymod")} className={inputClass}>
+              <option value="cattymod">CattyMod Projects</option>
+              <option value="jr">CattyMod Jr Projects</option>
+            </select>
+          </div>
           <div>
             <label className="text-sm font-semibold text-foreground mb-1 block">Project Name *</label>
             <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="My Cool Project" />
@@ -99,26 +118,28 @@ const Upload = () => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-foreground mb-1 block">SB3 File *</label>
-            <input ref={sb3InputRef} type="file" accept=".sb3" onChange={handleSb3} className="hidden" />
-            <button
+            <label className="text-sm font-semibold text-foreground mb-1 block">CMP Files *</label>
+            <input ref={sb3InputRef} type="file" onChange={handleSb3} className="hidden" />
+            <Button
+              variant="outline"
+              disabled={validating || submitting}
               onClick={() => sb3InputRef.current?.click()}
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-input bg-card text-foreground hover:bg-secondary transition-colors text-sm"
             >
               <UploadIcon size={16} />
-              {sb3File ? sb3File.name : "Choose .sb3 file"}
-            </button>
+              {validating ? "Checking project…" : sb3File ? sb3File.name : "Choose CMP file"}
+            </Button>
           </div>
 
           {error && <p className="text-destructive text-sm font-semibold">{error}</p>}
 
-          <button
+          <Button
             onClick={handleSubmit}
-            disabled={submitting}
+            disabled={submitting || validating}
             className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity mt-2 disabled:opacity-50"
           >
             {submitting ? "Uploading..." : "Share to CattyMod"}
-          </button>
+          </Button>
         </div>
       </main>
     </div>
