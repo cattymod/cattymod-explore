@@ -24,7 +24,7 @@ export async function requireUser() {
 export async function createPost(input: z.input<typeof postSchema>) {
   const row = postSchema.parse(input);
   const user_id = await requireUser();
-  const { error } = await supabase.from('community_posts').insert({ ...row, user_id });
+  const { error } = await supabase.from('community_posts').insert({ title: row.title || '', section: row.section || '', body: row.body, javascript: row.javascript, user_id });
   if (error) throw error;
 }
 export async function sendMessage(channel: 'help' | 'general', body: string) {

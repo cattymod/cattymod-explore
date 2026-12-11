@@ -29,7 +29,7 @@ const PadletMigrationCard = () => {
           <li><strong>Sign up or sign in.</strong> Use your Google account to join CattyMod Community and choose a username.</li>
           <li><strong>Download your projects from Padlet.</strong> Open each of your old posts and save the attached .sb3 project file to your device.</li>
           <li><strong>Save your thumbnails.</strong> Edit your Padlet post to find its thumbnail. Right-click the image and choose “Save image as…” to save it. If you only see “Copy image,” paste it into an image editor and save it as a picture.</li>
-          <li><strong>Share them here.</strong> Open Upload, select the .sb3 file, add the project name, description and any extensions, then choose your saved thumbnail. You can also keep the default thumbnail.</li>
+          <li><strong>Share them here.</strong> Open Upload, select your downloaded project under CMP Files, add the project name, description and any extensions, then choose your saved thumbnail. You can also keep the default thumbnail.</li>
           <li><strong>Publish your project.</strong> Click “Share to CattyMod.” Repeat for each project you want to bring over.</li>
         </ol>
         <Button asChild><Link to={user ? "/upload" : "/auth"}>{user ? "Upload a project" : "Sign up / Sign in"}<ArrowUpRight /></Link></Button>

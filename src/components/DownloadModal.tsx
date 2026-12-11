@@ -19,7 +19,7 @@ const DownloadModal = ({ project, onClose }: Props) => {
       <div className="bg-card rounded-lg p-6 shadow-xl max-w-sm w-full mx-4 border border-border" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-heading font-bold text-lg text-card-foreground">Download Project</h2>
         <p className="text-muted-foreground text-sm mt-2">
-          Do you want to download <strong>{project.name}</strong> (.sb3) to run in CattyMod?
+          Do you want to download <strong>{project.name}</strong> as a CMP file to run in CattyMod?
         </p>
         <div className="flex gap-3 mt-5 justify-end">
           <button
