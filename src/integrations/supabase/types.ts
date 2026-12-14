@@ -316,6 +316,31 @@ export type Database = {
         }
         Relationships: []
       }
+      scratch_identities: {
+        Row: {
+          created_at: string
+          id: string
+          normalized_username: string
+          scratch_username: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          normalized_username: string
+          scratch_username: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          normalized_username?: string
+          scratch_username?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
