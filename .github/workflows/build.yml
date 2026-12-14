@@ -31,7 +31,7 @@ jobs:
         run: npm install
 
       - name: Build site
-        run: npm run build -- --base=/cattymod-explore/
+        run: npm run build
 
       - name: Add SPA fallback
         run: cp dist/index.html dist/404.html
