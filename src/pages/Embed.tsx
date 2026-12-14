@@ -45,7 +45,7 @@ const Embed = () => {
         {projects.map((p) => (
           <a
             key={p.id}
-            href={`https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`}
+            href={`https://studio.cattymod.app/?project_url=${encodeURIComponent(p.sb3_url)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 min-w-0 rounded-lg overflow-hidden border transition-transform hover:scale-[1.02]"

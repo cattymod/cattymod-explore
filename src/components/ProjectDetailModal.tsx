@@ -256,7 +256,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     <button
                       onClick={() =>
                         window.open(
-                          `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(project.sb3_url)}`,
+                          `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
                           "_blank"
                         )
                       }

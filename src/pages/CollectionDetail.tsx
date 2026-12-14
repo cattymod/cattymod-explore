@@ -239,7 +239,7 @@ const CollectionDetail = () => {
                   className="aspect-square overflow-hidden cursor-pointer"
                   onClick={() =>
                     window.open(
-                      `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`,
+                      `https://studio.cattymod.app/?project_url=${encodeURIComponent(p.sb3_url)}`,
                       "_blank"
                     )
                   }
@@ -257,7 +257,7 @@ const CollectionDetail = () => {
                   </h3>
                   <div className="flex items-center justify-between mt-1.5">
                     <a
-                      href={`https://studio.cattymod.app/?projectsb3=${encodeURIComponent(
+                      href={`https://studio.cattymod.app/?project_url=${encodeURIComponent(
                         p.sb3_url
                       )}`}
                       target="_blank"

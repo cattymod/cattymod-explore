@@ -327,7 +327,7 @@ const ProfilePage = () => {
                     key={p.id}
                     onClick={() =>
                       window.open(
-                        `https://studio.cattymod.app/?projectsb3=${encodeURIComponent(p.sb3_url)}`,
+                        `https://studio.cattymod.app/?project_url=${encodeURIComponent(p.sb3_url)}`,
                         "_blank"
                       )
                     }
