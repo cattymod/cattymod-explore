@@ -29,8 +29,8 @@ export default function Community() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const definition = SECTIONS.find(item => item.id === section);
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     if (section === 'jr') {
       const rows = (await getProjects()).filter(p => p.category === 'jr');
       setProjects(rows); setProfiles(await getProfilesByUserIds(rows.flatMap(p => p.owner_id ? [p.owner_id] : [])));
@@ -64,7 +64,7 @@ export default function Community() {
       <h2 className="font-heading text-2xl font-extrabold">{definition?.label || 'Section not found'}</h2>
       {definition && (section === 'jr' ? <Button asChild><Link to="/upload?category=jr"><Plus />Share project</Link></Button> : user ? <Button onClick={() => setCreating(true)}><Plus />{section === 'game-jams' ? 'New game jam' : section === 'feedback' ? 'Give feedback' : 'New post'}</Button> : <Button asChild variant="outline"><Link to="/auth">Sign in to post</Link></Button>)}
     </div>
-    {loading ? <p className="text-muted-foreground py-8">Loading…</p> : section === 'jr' ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">{projects.map(p => <ProjectCard key={p.id} project={p} ownerUsername={p.owner_id ? profiles[p.owner_id]?.username : null} onChanged={load} onToggleLike={async id => { await toggleLike(id); await load(); }} />)}{projects.length === 0 && <p className="col-span-full py-10 text-muted-foreground">No CattyMod Jr projects yet.</p>}</div> : <div className="divide-y divide-border">
+    {loading ? <p className="text-muted-foreground py-8">Loading…</p> : section === 'jr' ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">{projects.map(p => <ProjectCard key={p.id} project={p} ownerUsername={p.owner_id ? profiles[p.owner_id]?.username : null} onChanged={() => load()} onToggleLike={async id => { await toggleLike(id); await load(false); }} />)}{projects.length === 0 && <p className="col-span-full py-10 text-muted-foreground">No CattyMod Jr projects yet.</p>}</div> : <div className="divide-y divide-border">
       {posts.length === 0 && <p className="py-10 text-muted-foreground">No posts yet.</p>}
       {posts.map(post => <article key={post.id} className="py-5 flex gap-3 items-start min-w-0">
         <div className="mt-1 text-primary">{codeSection ? <Code /> : <MessageCircle />}</div>

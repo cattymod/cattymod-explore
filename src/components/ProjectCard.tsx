@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { Heart, Flag } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import ProjectDetailModal from "./ProjectDetailModal";
+import { toast } from "sonner";
 
 interface Props {
   project: Project;
-  onToggleLike: (id: string) => void;
+  onToggleLike: (id: string) => void | Promise<void>;
   onChanged?: () => void;
   ownerUsername?: string | null;
 }
@@ -15,12 +16,21 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
   const [showDownload, setShowDownload] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [liking, setLiking] = useState(false);
 
-  const handleLike = (e: React.MouseEvent) => {
+  const handleLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (liking) return;
+    setLiking(true);
     setAnimating(true);
-    onToggleLike(project.id);
     setTimeout(() => setAnimating(false), 300);
+    try {
+      await onToggleLike(project.id);
+    } catch {
+      toast.error("Couldn't save your heart. Please try again.");
+    } finally {
+      setLiking(false);
+    }
   };
 
   const handleCardClick = () => {
@@ -76,6 +86,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
             <div className="flex items-center gap-2 ml-auto">
               <button
                 onClick={handleLike}
+                disabled={liking}
                 className="flex items-center gap-1"
                 aria-label={project.likedByUser ? "Unlike" : "Like"}
               >

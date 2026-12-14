@@ -10,7 +10,7 @@ import Comments from "@/components/Comments";
 interface Props {
   project: Project;
   onClose: () => void;
-  onToggleLike: (id: string) => void;
+  onToggleLike: (id: string) => void | Promise<void>;
   onChanged?: () => void;
 }
 
@@ -18,6 +18,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
   const { user } = useAuth();
   const isAdmin = useIsAdmin();
   const [animating, setAnimating] = useState(false);
+  const [liking, setLiking] = useState(false);
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(project.name);
@@ -40,10 +41,18 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
     setTimeout(onClose, 300);
   };
 
-  const handleLike = () => {
+  const handleLike = async () => {
+    if (liking) return;
+    setLiking(true);
     setAnimating(true);
-    onToggleLike(project.id);
     setTimeout(() => setAnimating(false), 300);
+    try {
+      await onToggleLike(project.id);
+    } catch {
+      toast.error("Couldn't save your heart. Please try again.");
+    } finally {
+      setLiking(false);
+    }
   };
 
   const save = async () => {
@@ -198,6 +207,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-border gap-2 flex-wrap">
               <button
                 onClick={handleLike}
+                disabled={liking}
                 className="flex items-center gap-1.5 group/like"
                 aria-label={project.likedByUser ? "Unlike" : "Like"}
               >
