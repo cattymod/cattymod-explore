@@ -108,17 +108,12 @@ export async function uploadAvatar(file: File): Promise<string> {
 export async function getFollowCounts(
   userId: string
 ): Promise<{ followers: number; following: number }> {
-  const [{ count: followers }, { count: following }] = await Promise.all([
-    supabase
-      .from("follows" as any)
-      .select("*", { count: "exact", head: true })
-      .eq("following_id", userId),
-    supabase
-      .from("follows" as any)
-      .select("*", { count: "exact", head: true })
-      .eq("follower_id", userId),
-  ]);
-  return { followers: followers ?? 0, following: following ?? 0 };
+  const { data, error } = await supabase.rpc("get_follow_counts", { p_user_id: userId });
+  if (error) throw error;
+  return {
+    followers: Number(data?.[0]?.followers ?? 0),
+    following: Number(data?.[0]?.following ?? 0),
+  };
 }
 
 export async function isFollowing(targetUserId: string): Promise<boolean> {

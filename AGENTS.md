@@ -4,3 +4,4 @@
 - Keep public comments and community posts separate from members-only chat with database-enforced access, so signed-out visitors cannot read chat.
 - Store shared JavaScript as inert text; never execute community-supplied code in the app, to protect accounts.
 - Validate project archives with JSZip on both initial selection and upload/replacement; filenames and MIME types are not archive validity checks.
+- Read public follower totals through the counts-only function, not raw follow rows, to keep individual relationships private.

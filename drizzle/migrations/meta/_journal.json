@@ -8,6 +8,13 @@
       "when": 1797003856363,
       "tag": "0000_community_sections_comments_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797232279623,
+      "tag": "0001_restrict_follow_details_chat_channels_and_upload_ownership",
+      "breakpoints": true
     }
   ]
 }

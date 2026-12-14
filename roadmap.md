@@ -1,3 +1,8 @@
+# Selected security fixes
+- [x] Restrict raw follow records while preserving public counts.
+- [x] Restrict signed-in chat reads to Help and General channels.
+- [x] Bind storage uploads to the signed-in uploader and verify selected findings.
+
 # Community refresh
 - [x] Clear projects, collections, associated likes and stored project files/thumbnails; preserve profiles and avatars.
 - [x] Add a pinned Padlet migration guide.
