@@ -6,3 +6,4 @@
 - Validate project archives with JSZip on both initial selection and upload/replacement; filenames and MIME types are not archive validity checks.
 - Read public follower totals through the counts-only function, not raw follow rows, to keep individual relationships private.
 - Save project hearts through `toggle_project_like`, never direct like-table writes or separate counter updates, so access checks and counts stay consistent.
+- Scope collection membership reads to visible parent collections and projects, so all listings inherit their access rules.

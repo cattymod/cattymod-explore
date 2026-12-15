@@ -15,6 +15,13 @@
       "when": 1797232279623,
       "tag": "0001_restrict_follow_details_chat_channels_and_upload_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797317457078,
+      "tag": "0002_scope_collection_project_reads_to_visible_parents",
+      "breakpoints": true
     }
   ]
 }

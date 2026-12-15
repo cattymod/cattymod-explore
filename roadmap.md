@@ -1,4 +1,5 @@
 # Selected security fixes
+- [x] Scope collection membership reads to accessible parent collections and projects; verify the selected finding only.
 - [x] Restrict raw follow records while preserving public counts.
 - [x] Restrict signed-in chat reads to Help and General channels.
 - [x] Bind storage uploads to the signed-in uploader and verify selected findings.
