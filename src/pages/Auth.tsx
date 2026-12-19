@@ -29,13 +29,13 @@ export default function Auth() {
   const [notice, setNotice] = useState("");
   useEffect(() => { if (!loading && user) navigate("/", { replace: true }); }, [user, loading, navigate]);
 
-  const social = async (provider: "google" | "microsoft" | "lovable" | "apple") => {
+  const social = async (provider: "google" | "microsoft" | "lovable") => {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
       if (result.error) throw result.error;
     } catch {
-      setError(provider === "apple" ? "Apple sign-in needs to be enabled by the site owner. Please use another sign-in option for now." : `Couldn't sign in with ${provider === "google" ? "Google" : provider === "microsoft" ? "Microsoft" : "Lovable"}. Please try again.`);
+      setError(`Couldn't sign in with ${provider === "google" ? "Google" : provider === "microsoft" ? "Microsoft" : "Lovable"}. Please try again.`);
     } finally { setBusy(false); }
   };
   const submit = async (event: React.FormEvent) => {
@@ -65,7 +65,6 @@ export default function Auth() {
       <Button variant="outline" disabled={busy} onClick={() => social("google")} className="w-full h-11 gap-2.5 px-3 border-[#747775] bg-white text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F] [&_svg]:size-[18px]"><GoogleIcon />Continue with Google</Button>
       <Button variant="outline" disabled={busy} onClick={() => social("microsoft")} className="w-full h-11 [&_svg]:size-[18px]"><MicrosoftIcon />Continue with Microsoft</Button>
       <Button variant="outline" disabled={busy} onClick={() => social("lovable")} className="w-full h-11 [&_svg]:size-[18px]"><LovableMark />Continue with Lovable</Button>
-      <Button variant="outline" disabled={busy} onClick={() => social("apple")} className="w-full h-11 bg-black text-white border-black hover:bg-black/90 hover:text-white font-sans text-[18px]">Continue with Apple</Button>
     </div>
     <div className="flex items-center gap-3 my-5 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use email<span className="h-px flex-1 bg-border" /></div>
     <form onSubmit={submit} className="space-y-4">
