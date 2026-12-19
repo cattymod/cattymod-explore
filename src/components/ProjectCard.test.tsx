@@ -28,3 +28,26 @@ it("opens CattyMod with the encoded project_url parameter", () => {
     "_blank",
   );
 });
+
+it("downloads a Jr project when its thumbnail is clicked", () => {
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  render(
+    <MemoryRouter>
+      <ProjectCard
+        project={{
+          id: "jr-project", name: "Jr project", description: "", extensions: "",
+          thumbnail_url: "/default-thumbnail.png", likes: 0, likedByUser: false,
+          created_at: "2026-12-14", sb3_url: "https://example.com/project.sjr?version=2",
+          sb3_filename: "project.sjr", category: "jr",
+        }}
+        onToggleLike={() => {}}
+      />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("img", { name: "Jr project" }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(click.mock.contexts[0]).toMatchObject({
+    href: "https://example.com/project.sjr?version=2&download=project.sjr",
+    download: "project.sjr",
+  });
+});

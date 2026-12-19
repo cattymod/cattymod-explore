@@ -30,13 +30,15 @@ const Index = () => {
     loadProjects();
   }, [loadProjects]);
 
+  const regularProjects = useMemo(() => projects.filter((project) => project.category !== "jr"), [projects]);
+
   const filtered = useMemo(() => {
-    if (!search.trim()) return projects;
+    if (!search.trim()) return regularProjects;
     const q = search.toLowerCase();
-    return projects.filter(
+    return regularProjects.filter(
       (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
     );
-  }, [projects, search]);
+  }, [regularProjects, search]);
 
   const handleToggleLike = useCallback(async (id: string) => {
     await toggleLike(id);
@@ -78,9 +80,9 @@ const Index = () => {
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-muted-foreground text-lg font-semibold">
-              {projects.length === 0 ? "No projects yet!" : "No projects found."}
+              {regularProjects.length === 0 ? "No projects yet!" : "No projects found."}
             </p>
-            {projects.length === 0 && (
+            {regularProjects.length === 0 && (
               <p className="text-muted-foreground text-sm mt-2">Projects shared to CattyMod will appear here.</p>
             )}
           </div>

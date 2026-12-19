@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/projects";
+import { downloadProjectFile, type Project } from "@/lib/projects";
 
 interface Props {
   project: Project;
@@ -7,10 +7,7 @@ interface Props {
 
 const DownloadModal = ({ project, onClose }: Props) => {
   const handleDownload = () => {
-    const a = document.createElement("a");
-    a.href = project.sb3_url;
-    a.download = project.sb3_filename;
-    a.click();
+    downloadProjectFile(project);
     onClose();
   };
 
@@ -19,7 +16,7 @@ const DownloadModal = ({ project, onClose }: Props) => {
       <div className="bg-card rounded-lg p-6 shadow-xl max-w-sm w-full mx-4 border border-border" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-heading font-bold text-lg text-card-foreground">Download Project</h2>
         <p className="text-muted-foreground text-sm mt-2">
-          Do you want to download <strong>{project.name}</strong> as a CMP file to run in CattyMod?
+          Do you want to download <strong>{project.name}</strong> as a {project.category === "jr" ? "SJR" : "CMP"} file?
         </p>
         <div className="flex gap-3 mt-5 justify-end">
           <button

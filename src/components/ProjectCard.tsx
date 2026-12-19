@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, Flag } from "lucide-react";
-import type { Project } from "@/lib/projects";
+import { downloadProjectFile, type Project } from "@/lib/projects";
 import ProjectDetailModal from "./ProjectDetailModal";
 import { toast } from "sonner";
 
@@ -39,7 +39,11 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
 
   const handleThumbnailClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+    if (project.category === "jr") {
+      downloadProjectFile(project);
+    } else {
+      window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
+    }
   };
 
   return (
