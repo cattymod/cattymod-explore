@@ -16,6 +16,16 @@ export interface Project {
   category?: "cattymod" | "jr";
 }
 
+export function downloadProjectFile(project: Pick<Project, "sb3_url" | "sb3_filename">): void {
+  const url = new URL(project.sb3_url);
+  // The download query forces public storage URLs to return the file as an attachment.
+  url.searchParams.set("download", project.sb3_filename);
+  const link = document.createElement("a");
+  link.href = url.toString();
+  link.download = project.sb3_filename;
+  link.click();
+}
+
 const VISITOR_ID_KEY = "cattymod_visitor_id";
 
 function getVisitorId(): string {

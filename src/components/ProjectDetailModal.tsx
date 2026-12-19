@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Heart, X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-react";
-import type { Project } from "@/lib/projects";
-import { updateProject, deleteProject } from "@/lib/projects";
+import { downloadProjectFile, updateProject, deleteProject, type Project } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
@@ -33,6 +32,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
   const thumbRef = useRef<HTMLInputElement>(null);
 
   const isOwner = (!!user && !!project.owner_id && user.id === project.owner_id) || isAdmin;
+  const projectFileType = project.category === "jr" ? "SJR" : "CMP";
 
   useEffect(() => {
     setVisible(true);
@@ -68,7 +68,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
         sb3File,
       });
       await onChanged?.();
-      toast.success(sb3File ? "CMP file replaced" : "Saved");
+      toast.success(sb3File ? `${projectFileType} file replaced` : "Saved");
       setEditing(false);
       setThumbFile(null);
       setSb3File(null);
@@ -194,7 +194,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     ref={sb3Ref}
                     type="file"
                     className="hidden"
-                    aria-label="Replacement CMP file"
+                    aria-label={`Replacement ${projectFileType} file`}
                     disabled={busy || validatingFile}
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
@@ -217,9 +217,13 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     disabled={busy || validatingFile}
                     className="text-xs px-2 py-1 rounded-md border border-input text-foreground"
                   >
-                    {validatingFile ? "Checking CMP file…" : sb3File ? `✓ ${sb3File.name}` : "Replace CMP file"}
+                    {validatingFile
+                      ? `Checking ${projectFileType} file…`
+                      : sb3File
+                        ? `✓ ${sb3File.name}`
+                        : `Replace ${projectFileType} file`}
                   </button>
-                  {sb3File && <p className="text-xs text-muted-foreground mt-2">Click Save to replace the CMP file.</p>}
+                  {sb3File && <p className="text-xs text-muted-foreground mt-2">Click Save to replace the {projectFileType} file.</p>}
                 </div>
               )}
             </div>
@@ -272,18 +276,13 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                 {!editing && (
                   <>
                     <button
-                      onClick={() => {
-                        const a = document.createElement("a");
-                        a.href = project.sb3_url;
-                        a.download = project.sb3_filename;
-                        a.click();
-                      }}
+                      onClick={() => downloadProjectFile(project)}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-secondary text-secondary-foreground hover:opacity-80 transition-opacity"
                     >
                       <Download size={16} />
-                      Download CMP
+                      Download {projectFileType}
                     </button>
-                    <button
+                    {project.category !== "jr" && <button
                       onClick={() =>
                         window.open(
                           `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
@@ -294,7 +293,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     >
                       <ExternalLink size={14} />
                       Open in CattyMod
-                    </button>
+                    </button>}
                   </>
                 )}
               </div>

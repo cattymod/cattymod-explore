@@ -21,6 +21,7 @@ const Upload = () => {
   const [submitting, setSubmitting] = useState(false);
   const sb3InputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
+  const projectFileType = category === "jr" ? "SJR" : "CMP";
 
   const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -49,7 +50,7 @@ const Upload = () => {
 
   const handleSubmit = async () => {
     if (!name.trim()) return setError("Project name is required.");
-    if (!sb3File) return setError("You must upload a valid CMP file.");
+    if (!sb3File) return setError(`You must upload a valid ${projectFileType} file.`);
     setError("");
     setSubmitting(true);
 
@@ -118,7 +119,7 @@ const Upload = () => {
           </div>
 
           <div>
-            <label className="text-sm font-semibold text-foreground mb-1 block">CMP Files *</label>
+            <label className="text-sm font-semibold text-foreground mb-1 block">{projectFileType} Files *</label>
             <input ref={sb3InputRef} type="file" onChange={handleSb3} className="hidden" />
             <Button
               variant="outline"
@@ -127,7 +128,7 @@ const Upload = () => {
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-input bg-card text-foreground hover:bg-secondary transition-colors text-sm"
             >
               <UploadIcon size={16} />
-              {validating ? "Checking project…" : sb3File ? sb3File.name : "Choose CMP file"}
+              {validating ? "Checking project…" : sb3File ? sb3File.name : `Choose ${projectFileType} file`}
             </Button>
           </div>
 
