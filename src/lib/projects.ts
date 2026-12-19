@@ -88,18 +88,20 @@ export async function updateProject(
   }
 
   if (patch.sb3File) {
-    const path = `${id}/${patch.sb3File.name}`;
+    // Never overwrite a public URL: browsers and Studio may cache its old bytes.
+    const path = `${id}/${crypto.randomUUID()}/${patch.sb3File.name}`;
     const { error } = await supabase.storage
       .from("project-files")
-      .upload(path, patch.sb3File, { upsert: true });
+      .upload(path, patch.sb3File);
     if (error) throw error;
     const { data } = supabase.storage.from("project-files").getPublicUrl(path);
     update.sb3_url = data.publicUrl;
     update.sb3_filename = patch.sb3File.name;
   }
 
-  const { error } = await supabase.from("projects").update(update).eq("id", id);
+  const { data: saved, error } = await supabase.from("projects").update(update).eq("id", id).select("id").single();
   if (error) throw error;
+  if (!saved) throw new Error("The project wasn't saved. Check that you have permission to edit it and try again.");
 }
 
 export async function deleteProject(id: string): Promise<void> {

@@ -6,12 +6,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import Comments from "@/components/Comments";
+import { validateProjectArchive } from "@/lib/projectArchive";
 
 interface Props {
   project: Project;
   onClose: () => void;
   onToggleLike: (id: string) => void | Promise<void>;
-  onChanged?: () => void;
+  onChanged?: () => void | Promise<void>;
 }
 
 const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props) => {
@@ -27,6 +28,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [sb3File, setSb3File] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [validatingFile, setValidatingFile] = useState(false);
   const sb3Ref = useRef<HTMLInputElement>(null);
   const thumbRef = useRef<HTMLInputElement>(null);
 
@@ -65,11 +67,11 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
         thumbnailFile: thumbFile,
         sb3File,
       });
-      toast.success("Saved");
+      await onChanged?.();
+      toast.success(sb3File ? "CMP file replaced" : "Saved");
       setEditing(false);
       setThumbFile(null);
       setSb3File(null);
-      onChanged?.();
     } catch (e: any) {
       toast.error(e.message || "Failed");
     } finally {
@@ -192,14 +194,32 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     ref={sb3Ref}
                     type="file"
                     className="hidden"
-                    onChange={(e) => setSb3File(e.target.files?.[0] ?? null)}
+                    aria-label="Replacement CMP file"
+                    disabled={busy || validatingFile}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      setSb3File(null);
+                      setValidatingFile(true);
+                      try {
+                        await validateProjectArchive(file);
+                        setSb3File(file);
+                      } catch (error) {
+                        toast.error(error instanceof Error ? error.message : "Not a valid project.");
+                      } finally {
+                        setValidatingFile(false);
+                      }
+                    }}
                   />
                   <button
                     onClick={() => sb3Ref.current?.click()}
+                    disabled={busy || validatingFile}
                     className="text-xs px-2 py-1 rounded-md border border-input text-foreground"
                   >
-                    {sb3File ? `✓ ${sb3File.name}` : "Replace CMP file"}
+                    {validatingFile ? "Checking CMP file…" : sb3File ? `✓ ${sb3File.name}` : "Replace CMP file"}
                   </button>
+                  {sb3File && <p className="text-xs text-muted-foreground mt-2">Click Save to replace the CMP file.</p>}
                 </div>
               )}
             </div>
@@ -243,10 +263,10 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                 {editing && (
                   <button
                     onClick={save}
-                    disabled={busy}
+                    disabled={busy || validatingFile}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold bg-primary text-primary-foreground disabled:opacity-50"
                   >
-                    <Save size={12} /> Save
+                    <Save size={12} /> {busy ? "Saving…" : "Save"}
                   </button>
                 )}
                 {!editing && (
