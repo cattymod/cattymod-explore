@@ -15,3 +15,8 @@
 - [ ] Add CattyMod Jr project category and signed-in Help / General Chat.
 - [ ] Validate ZIP-compatible CMP uploads and replacements, regardless of filename.
 - [ ] Verify community posting, chat privacy and upload validation.
+
+# Expanded sign-in
+- [ ] Add email sign-in, registration, and password recovery.
+- [ ] Add Microsoft, Lovable, and Apple alongside Google.
+- [ ] Verify sign-in flows and mobile layout.
