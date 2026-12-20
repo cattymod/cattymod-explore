@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import cattyIcon from "@/assets/cattymod.svg.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,8 +52,24 @@ const Header = () => {
           <h1 className="font-heading font-extrabold text-xl text-primary">CattyMod Community</h1>
         </Link>
         <div className="ml-auto flex items-center gap-3">
-          <Button asChild variant="ghost" size="sm"><Link to="/community/game-jams" aria-label="Community" title="Community"><Users /><span className="hidden lg:inline">Community</span></Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/chat" aria-label="Chat" title="Chat"><MessageCircle /><span className="hidden lg:inline">Chat</span></Link></Button>
+          <Link
+            to="/community/game-jams"
+            aria-label="Community"
+            title="Community"
+            className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Users size={16} />
+            <span className="hidden sm:inline">Community</span>
+          </Link>
+          <Link
+            to="/chat"
+            aria-label="Chat"
+            title="Chat"
+            className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+          >
+            <MessageCircle size={16} />
+            <span className="hidden sm:inline">Chat</span>
+          </Link>
           <Link
             to="/collections"
             className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
