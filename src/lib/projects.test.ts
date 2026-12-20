@@ -1,15 +1,36 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const { rpc, from, storageFrom, upload, getPublicUrl, validateArchive } = vi.hoisted(() => ({
-  rpc: vi.fn(), from: vi.fn(), storageFrom: vi.fn(), upload: vi.fn(), getPublicUrl: vi.fn(), validateArchive: vi.fn(),
+const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive } = vi.hoisted(() => ({
+  rpc: vi.fn(), from: vi.fn(), storageFrom: vi.fn(), upload: vi.fn(), getPublicUrl: vi.fn(), getUser: vi.fn(), validateArchive: vi.fn(),
 }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, storage: { from: storageFrom } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { toggleLike, updateProject } from "./projects";
+import { addProject, toggleLike, updateProject } from "./projects";
 
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+});
+
+it("publishes a signed-out project without an owner", async () => {
+  validateArchive.mockResolvedValue(undefined);
+  upload.mockResolvedValue({ error: null });
+  getPublicUrl.mockImplementation((path: string) => ({ data: { publicUrl: `https://files.example/${path}` } }));
+  storageFrom.mockReturnValue({ upload, getPublicUrl });
+  getUser.mockResolvedValue({ data: { user: null } });
+  const insert = vi.fn().mockResolvedValue({ error: null });
+  from.mockReturnValue({ insert });
+  const file = new File(["zip"], "Guest Project.cmp");
+
+  await addProject({ name: "Guest Project", description: "", extensions: "", thumbnailFile: null, sb3File: file });
+
+  expect(validateArchive).toHaveBeenCalledWith(file);
+  expect(storageFrom).toHaveBeenCalledWith("project-files");
+  expect(insert).toHaveBeenCalledWith(expect.objectContaining({
+    name: "Guest Project",
+    owner_id: null,
+    sb3_filename: "Guest Project.cmp",
+  }));
 });
 
 it("loves and deloves through the secure toggle using the same visitor identity", async () => {

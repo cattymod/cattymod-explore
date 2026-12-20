@@ -20,3 +20,8 @@
 - [ ] Add email sign-in, registration, and password recovery.
 - [ ] Add Microsoft, Lovable, and Apple alongside Google.
 - [ ] Verify sign-in flows and mobile layout.
+
+# Guest publishing
+- [x] Allow signed-out visitors to save ownerless projects and files.
+- [x] Add the guest sign-in recommendation and Guest labels.
+- [x] Verify guest publishing end to end and remove test content.

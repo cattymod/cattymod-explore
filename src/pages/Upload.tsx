@@ -1,13 +1,15 @@
 import { useState, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Upload as UploadIcon } from "lucide-react";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
 import { validateProjectArchive } from "@/lib/projectArchive";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const Upload = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [params] = useSearchParams();
   const [category, setCategory] = useState<"cattymod" | "jr">(params.get("category") === "jr" ? "jr" : "cattymod");
   const [validating, setValidating] = useState(false);
@@ -78,6 +80,15 @@ const Upload = () => {
       <Header />
       <main className="container max-w-lg mx-auto px-4 py-8">
         <h2 className="font-heading font-extrabold text-2xl text-foreground mb-6">Share Your Project</h2>
+
+        {!authLoading && !user && (
+          <div role="note" className="mb-5 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+            <p className="font-semibold text-foreground">Posting as a Guest is not recommended.</p>
+            <p className="mt-1 text-muted-foreground">
+              It's recommended you <Link to="/auth" className="font-semibold text-primary hover:underline">Sign In</Link> so you can manage your projects later.
+            </p>
+          </div>
+        )}
 
         <div className="space-y-4">
           <div>

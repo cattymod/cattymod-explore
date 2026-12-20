@@ -7,6 +7,24 @@ vi.mock("./ProjectDetailModal", () => ({ default: () => null }));
 
 afterEach(() => vi.restoreAllMocks());
 
+it("labels ownerless projects as Guest without a profile link", () => {
+  render(
+    <MemoryRouter>
+      <ProjectCard
+        project={{
+          id: "guest-project", name: "Guest project", description: "", extensions: "",
+          thumbnail_url: "/default-thumbnail.png", likes: 0, likedByUser: false,
+          created_at: "2026-12-20", sb3_url: "https://example.com/project.cmp",
+          sb3_filename: "project.cmp", owner_id: null,
+        }}
+        onToggleLike={() => {}}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("By Guest")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "By Guest" })).not.toBeInTheDocument();
+});
+
 it("opens CattyMod with the encoded project_url parameter", () => {
   const open = vi.spyOn(window, "open").mockReturnValue(null);
   const url = "https://example.com/My Project.cmp?download=1&version=2";

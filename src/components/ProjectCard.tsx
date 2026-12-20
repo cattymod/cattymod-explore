@@ -71,7 +71,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
               By @{ownerUsername}
             </Link>
           ) : project.owner_id ? null : (
-            <p className="text-xs text-muted-foreground/70 italic mt-0.5">By anonymous</p>
+            <p className="text-xs text-muted-foreground/70 italic mt-0.5">By Guest</p>
           )}
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
           <div className="flex items-center justify-between mt-2">
