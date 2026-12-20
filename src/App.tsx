@@ -17,6 +17,7 @@ import UsernamePrompt from "./components/UsernamePrompt";
 import NotFound from "./pages/NotFound.tsx";
 import Community from "./pages/Community";
 import Chat from "./pages/Chat";
+import ParentUrlNotifier from "./components/ParentUrlNotifier";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => {
         <Sonner />
 
         <BrowserRouter>
+          <ParentUrlNotifier />
           <AuthProvider>
             <Routes>
               <Route path="/" element={<Index />} />
