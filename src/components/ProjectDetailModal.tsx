@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Heart, X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-react";
-import { downloadProjectFile, updateProject, deleteProject, type Project } from "@/lib/projects";
+import { downloadProjectFile, getStudioUrl, updateProject, deleteProject, type Project } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
@@ -10,17 +10,18 @@ import { validateProjectArchive } from "@/lib/projectArchive";
 interface Props {
   project: Project;
   onClose: () => void;
+  initialEditing?: boolean;
   onToggleLike: (id: string) => void | Promise<void>;
   onChanged?: () => void | Promise<void>;
 }
 
-const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props) => {
+const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initialEditing = false }: Props) => {
   const { user } = useAuth();
   const isAdmin = useIsAdmin();
   const [animating, setAnimating] = useState(false);
   const [liking, setLiking] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEditing);
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description);
   const [extensions, setExtensions] = useState(project.extensions);
@@ -99,6 +100,9 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
         visible ? "opacity-100" : "opacity-0"
       }`}
       onClick={handleClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit project"
     >
       <div
         className={`bg-card rounded-xl shadow-2xl max-w-2xl w-full mx-4 border border-border max-h-[90dvh] overflow-y-auto transform transition-all duration-300 ${
@@ -285,7 +289,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged }: Props
                     {project.category !== "jr" && <button
                       onClick={() =>
                         window.open(
-                          `https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`,
+                          getStudioUrl(project),
                           "_blank"
                         )
                       }

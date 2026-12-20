@@ -323,14 +323,9 @@ const ProfilePage = () => {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {projects.map((p) => (
-                  <div
+                  <Link
                     key={p.id}
-                    onClick={() =>
-                      window.open(
-                        `https://studio.cattymod.app/?project_url=${encodeURIComponent(p.sb3_url)}`,
-                        "_blank"
-                      )
-                    }
+                    to={`/projects/${p.id}`}
                     className="rounded-lg overflow-hidden bg-card border border-border cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <div className="aspect-square overflow-hidden">
@@ -347,7 +342,7 @@ const ProfilePage = () => {
                       </h3>
                       <p className="text-xs text-muted-foreground mt-1">{p.likes} ❤</p>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )

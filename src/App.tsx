@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 
+import ProjectPage from "./pages/Project";
 import Index from "./pages/Index.tsx";
 import Upload from "./pages/Upload.tsx";
 import Embed from "./pages/Embed.tsx";
@@ -37,6 +38,8 @@ const App = () => {
           <AuthProvider>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/projects/:id" element={<ProjectPage />} />
+              <Route path="/projects" element={<Index />} />
               <Route path="/upload" element={<Upload />} />
               <Route path="/embed" element={<Embed />} />
               <Route path="/auth" element={<Auth />} />

@@ -235,37 +235,25 @@ const CollectionDetail = () => {
                 key={p.id}
                 className="group rounded-lg overflow-hidden bg-card border border-border relative"
               >
-                <div
-                  className="aspect-square overflow-hidden cursor-pointer"
-                  onClick={() =>
-                    window.open(
-                      `https://studio.cattymod.app/?project_url=${encodeURIComponent(p.sb3_url)}`,
-                      "_blank"
-                    )
-                  }
-                >
+                <Link to={`/projects/${p.id}`} className="block aspect-square overflow-hidden cursor-pointer">
                   <img
                     src={p.thumbnail_url}
                     alt={p.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     loading="lazy"
                   />
-                </div>
+                </Link>
                 <div className="p-3">
                   <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
-                    {p.name}
+                    <Link to={`/projects/${p.id}`}>{p.name}</Link>
                   </h3>
                   <div className="flex items-center justify-between mt-1.5">
-                    <a
-                      href={`https://studio.cattymod.app/?project_url=${encodeURIComponent(
-                        p.sb3_url
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <Link
+                      to={`/projects/${p.id}`}
                       className="text-xs text-primary inline-flex items-center gap-1 hover:underline"
                     >
                       <ExternalLink size={10} /> Open
-                    </a>
+                    </Link>
                     {(isOwner || user) && (
                       <button
                         onClick={() => removeProject(p.id)}

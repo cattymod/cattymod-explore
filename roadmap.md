@@ -25,3 +25,8 @@
 - [x] Allow signed-out visitors to save ownerless projects and files.
 - [x] Add the guest sign-in recommendation and Guest labels.
 - [x] Verify guest publishing end to end and remove test content.
+
+# Project pages
+- [ ] Replace project clicks with individual /projects pages across all listings.
+- [ ] Add Scratch-style player, author heading, description, actions, comments and existing editor.
+- [ ] Verify navigation, Studio parameters, hearts and editing controls.

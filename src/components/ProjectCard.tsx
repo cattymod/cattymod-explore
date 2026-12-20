@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, Flag } from "lucide-react";
-import { downloadProjectFile, type Project } from "@/lib/projects";
-import ProjectDetailModal from "./ProjectDetailModal";
+import { type Project } from "@/lib/projects";
 import { toast } from "sonner";
 
 interface Props {
@@ -13,8 +12,6 @@ interface Props {
 }
 
 const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props) => {
-  const [showDownload, setShowDownload] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [liking, setLiking] = useState(false);
 
@@ -33,35 +30,21 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
     }
   };
 
-  const handleCardClick = () => {
-    setShowDetail(true);
-  };
-
-  const handleThumbnailClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (project.category === "jr") {
-      downloadProjectFile(project);
-    } else {
-      window.open(`https://studio.cattymod.app/?project_url=${encodeURIComponent(project.sb3_url)}`, "_blank");
-    }
-  };
-
   return (
     <>
       <div
         className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow cursor-pointer"
-        onClick={handleCardClick}
       >
-        <div className="aspect-square overflow-hidden" onClick={handleThumbnailClick}>
+        <Link to={`/projects/${project.id}`} className="block aspect-square overflow-hidden">
           <img
             src={project.thumbnail_url}
             alt={project.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             loading="lazy"
           />
-        </div>
+        </Link>
         <div className="p-3">
-          <h3 className="font-heading font-bold text-sm truncate text-card-foreground">{project.name}</h3>
+          <Link to={`/projects/${project.id}`}><h3 className="font-heading font-bold text-sm truncate text-card-foreground">{project.name}</h3></Link>
           {ownerUsername ? (
             <Link
               to={`/users/${ownerUsername}`}
@@ -73,7 +56,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
           ) : project.owner_id ? null : (
             <p className="text-xs text-muted-foreground/70 italic mt-0.5">By Guest</p>
           )}
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
+          <Link to={`/projects/${project.id}`} className="block"><p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p></Link>
           <div className="flex items-center justify-between mt-2">
             {project.extensions && (
               <div className="flex flex-wrap gap-1 max-w-[60%]">
@@ -116,14 +99,6 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
           </div>
         </div>
       </div>
-      {showDetail && (
-        <ProjectDetailModal
-          project={project}
-          onClose={() => setShowDetail(false)}
-          onToggleLike={onToggleLike}
-          onChanged={onChanged}
-        />
-      )}
     </>
   );
 };
