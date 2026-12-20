@@ -42,18 +42,36 @@
     <div class="explore-embed">
         <iframe
             id="exploreFrame"
-            src="https://cattymod-explore.lovable.app"
             allow="camera; microphone; geolocation; display-capture; clipboard-write">
         </iframe>
     </div>
 
     <script>
         const EXPLORE_ORIGIN = 'https://cattymod-explore.lovable.app';
+        const iframe = document.getElementById('exploreFrame');
+
+        // Load the iframe using the current host URL
+        function loadExploreRoute() {
+            const path = location.pathname.replace(/^\/explore\/?/, '');
+
+            const iframeUrl = new URL(
+                path ? '/' + path : '/',
+                EXPLORE_ORIGIN
+            );
+
+            iframeUrl.search = location.search;
+            iframeUrl.hash = location.hash;
+
+            iframe.src = iframeUrl.href;
+        }
+
+        // Load the initial route
+        loadExploreRoute();
 
         // Receive URL messages from the explore iframe
         window.addEventListener('message', (event) => {
-            // Only accept messages from the explore iframe
             if (event.origin !== EXPLORE_ORIGIN) return;
+            if (event.source !== iframe.contentWindow) return;
 
             const receivedUrl =
                 typeof event.data === 'string'
@@ -65,32 +83,42 @@
             try {
                 const url = new URL(receivedUrl, EXPLORE_ORIGIN);
 
-                // Only accept URLs belonging to the explore origin
+                // Only accept URLs from the explore app
                 if (url.origin !== EXPLORE_ORIGIN) return;
 
-                // Extract the path
                 let path = url.pathname.replace(/^\/+|\/+$/g, '');
 
-                // Remove an existing explore prefix
+                // Prevent duplicate /explore prefixes
                 path = path.replace(/^explore\//, '');
 
-                if (!path) return;
+                const newPath = path
+                    ? `/explore/${path}`
+                    : '/explore';
 
-                // Update the HOST page URL without reloading
+                // Update the host URL without reloading
                 history.replaceState(
                     history.state,
                     '',
-                    `/explore/${path}${url.search}${url.hash}`
+                    newPath + url.search + url.hash
                 );
 
             } catch (error) {
-                console.warn('[CattyMod Explore] Invalid URL:', error);
+                console.warn(
+                    '[CattyMod Explore] Invalid URL received:',
+                    error
+                );
             }
         });
 
+        // Update iframe height based on navbar and notice
         function updateExploreHeight() {
-            const navbar = document.querySelector('.cattymod-navbar-wrapper');
-            const notice = document.querySelector('.cattymod-external-notice');
+            const navbar = document.querySelector(
+                '.cattymod-navbar-wrapper'
+            );
+
+            const notice = document.querySelector(
+                '.cattymod-external-notice'
+            );
 
             let offset = 0;
 
@@ -112,7 +140,9 @@
         window.addEventListener('load', () => {
             updateExploreHeight();
 
-            const observer = new MutationObserver(updateExploreHeight);
+            const observer = new MutationObserver(
+                updateExploreHeight
+            );
 
             observer.observe(document.body, {
                 childList: true,
@@ -121,7 +151,15 @@
                 attributeFilter: ['class', 'style']
             });
 
-            window.addEventListener('resize', updateExploreHeight);
+            window.addEventListener(
+                'resize',
+                updateExploreHeight
+            );
+        });
+
+        // Handle browser back/forward navigation
+        window.addEventListener('popstate', () => {
+            loadExploreRoute();
         });
     </script>
 
