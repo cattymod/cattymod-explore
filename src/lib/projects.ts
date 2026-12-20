@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { validateProjectArchive } from "@/lib/projectArchive";
 
 export interface Project {
@@ -14,6 +15,32 @@ export interface Project {
   sb3_filename: string;
   owner_id?: string | null;
   category?: "cattymod" | "jr";
+}
+
+type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+
+function mapProject(project: ProjectRow, likedByUser = false): Project {
+  return {
+    id: project.id,
+    name: project.name,
+    description: project.description || "",
+    extensions: project.extensions || "",
+    thumbnail_url: project.thumbnail_url,
+    likes: project.likes,
+    likedByUser,
+    created_at: project.created_at,
+    sb3_url: project.sb3_url || "",
+    sb3_filename: project.sb3_filename || "",
+    owner_id: project.owner_id ?? null,
+    category: project.category === "jr" ? "jr" : "cattymod",
+  };
+}
+
+export function getStudioUrl(project: Pick<Project, "name" | "sb3_url">): string {
+  const url = new URL("https://studio.cattymod.app/");
+  url.searchParams.set("project_title", project.name);
+  url.searchParams.set("project_url", project.sb3_url);
+  return url.toString();
 }
 
 export function downloadProjectFile(project: Pick<Project, "sb3_url" | "sb3_filename">): void {
@@ -52,22 +79,30 @@ export async function getProjects(): Promise<Project[]> {
     .select("project_id")
     .eq("visitor_id", visitorId);
 
-  const likedSet = new Set((likes || []).map((l: any) => l.project_id));
+  const likedSet = new Set((likes || []).map((like) => like.project_id));
 
-  return projects.map((p: any) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description || "",
-    extensions: p.extensions || "",
-    thumbnail_url: p.thumbnail_url,
-    likes: p.likes,
-    likedByUser: likedSet.has(p.id),
-    created_at: p.created_at,
-    sb3_url: p.sb3_url || "",
-    sb3_filename: p.sb3_filename || "",
-    owner_id: p.owner_id ?? null,
-    category: p.category ?? "cattymod",
-  }));
+  return projects.map((project) => mapProject(project, likedSet.has(project.id)));
+}
+
+export async function getProjectById(id: string): Promise<Project | null> {
+  const { data: project, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!project) return null;
+
+  const visitorId = getVisitorId();
+  const { data: like } = await supabase
+    .from("project_likes")
+    .select("project_id")
+    .eq("visitor_id", visitorId)
+    .eq("project_id", id)
+    .maybeSingle();
+
+  return mapProject(project, !!like);
 }
 
 export async function updateProject(

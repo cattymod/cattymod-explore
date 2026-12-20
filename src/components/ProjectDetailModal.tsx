@@ -251,14 +251,16 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
               </button>
 
               <div className="flex items-center gap-2 flex-wrap justify-end">
-                {isOwner && !editing && (
+                {isOwner && (
                   <>
-                    <button
-                      onClick={() => setEditing(true)}
-                      className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-secondary text-secondary-foreground hover:opacity-80"
-                    >
-                      <Pencil size={12} /> Edit
-                    </button>
+                    {!editing && (
+                      <button
+                        onClick={() => setEditing(true)}
+                        className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-secondary text-secondary-foreground hover:opacity-80"
+                      >
+                        <Pencil size={12} /> Edit
+                      </button>
+                    )}
                     <button
                       onClick={remove}
                       disabled={busy}

@@ -5,11 +5,20 @@ const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive }
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { addProject, toggleLike, updateProject } from "./projects";
+import { addProject, getStudioUrl, toggleLike, updateProject } from "./projects";
+
+const testStorage = new Map<string, string>();
+const localStorageMock = {
+  clear: () => testStorage.clear(),
+  getItem: (key: string) => testStorage.get(key) ?? null,
+  setItem: (key: string, value: string) => testStorage.set(key, value),
+  removeItem: (key: string) => testStorage.delete(key),
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
-  localStorage.clear();
+  vi.stubGlobal("localStorage", localStorageMock);
+  localStorageMock.clear();
 });
 
 it("publishes a signed-out project without an owner", async () => {
@@ -52,6 +61,18 @@ it("loves and deloves through the secure toggle using the same visitor identity"
 it("surfaces failed heart saves rather than silently treating them as successful", async () => {
   rpc.mockResolvedValue({ data: null, error: new Error("Save failed") });
   await expect(toggleLike("project-id")).rejects.toThrow("Save failed");
+});
+
+it("includes the project title before the project URL when opening Studio", () => {
+  const url = new URL(getStudioUrl({
+    name: "My Project",
+    sb3_url: "https://files.example/My%20Project.cmp?version=2",
+  }));
+  expect(url.origin).toBe("https://studio.cattymod.app");
+  expect([...url.searchParams.entries()]).toEqual([
+    ["project_title", "My Project"],
+    ["project_url", "https://files.example/My%20Project.cmp?version=2"],
+  ]);
 });
 
 function setupReplacement(result = { data: { id: "project-id" }, error: null } as { data: { id: string } | null; error: Error | null }) {

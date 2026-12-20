@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Download, ExternalLink, Heart, Pencil } from "lucide-react";
+import Comments from "@/components/Comments";
+import Header from "@/components/Header";
+import ProjectDetailModal from "@/components/ProjectDetailModal";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { DEFAULT_AVATAR, getProfilesByUserIds, type Profile } from "@/lib/profiles";
+import { downloadProjectFile, getProjectById, getStudioUrl, toggleLike, type Project as ProjectType } from "@/lib/projects";
+import { toast } from "sonner";
+
+const Project = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = useIsAdmin();
+  const [project, setProject] = useState<ProjectType | null>(null);
+  const [ownerProfile, setOwnerProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const loadSequence = useRef(0);
+
+  const loadProject = useCallback(async () => {
+    if (!id) return null;
+    const sequence = ++loadSequence.current;
+    const loadedProject = await getProjectById(id);
+    if (sequence !== loadSequence.current) return null;
+    setProject(loadedProject);
+    if (!loadedProject) {
+      setOwnerProfile(null);
+      setNotFound(true);
+      return null;
+    }
+
+    setNotFound(false);
+    if (loadedProject.owner_id) {
+      const profiles = await getProfilesByUserIds([loadedProject.owner_id]);
+      if (sequence !== loadSequence.current) return null;
+      setOwnerProfile(profiles[loadedProject.owner_id] ?? null);
+    } else {
+      setOwnerProfile(null);
+    }
+    return loadedProject;
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setNotFound(false);
+    setProject(null);
+    setOwnerProfile(null);
+    loadProject()
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : "Couldn't load this project.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+      loadSequence.current += 1;
+    };
+  }, [loadProject]);
+
+  const handleToggleLike = async (projectId: string) => {
+    await toggleLike(projectId);
+    await loadProject();
+  };
+
+  const handleLike = async () => {
+    if (!project) return;
+    try {
+      await handleToggleLike(project.id);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't save your heart. Please try again.");
+    }
+  };
+
+  const handleProjectChanged = async () => {
+    try {
+      const updatedProject = await loadProject();
+      if (!updatedProject) navigate("/");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't refresh this project.");
+    }
+  };
+
+  const isOwner = (!!user && !!project?.owner_id && user.id === project.owner_id) || isAdmin;
+  const projectFileType = project?.category === "jr" ? "SJR" : "CMP";
+  const embedUrl = project
+    ? `https://studio.cattymod.app/embed?addons=pause&project_url=${encodeURIComponent(project.sb3_url)}`
+    : "";
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container max-w-6xl mx-auto px-4 py-10 text-center">
+          <p className="text-muted-foreground">Loading project...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (notFound || !project) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container max-w-6xl mx-auto px-4 py-20 text-center">
+          <h2 className="font-heading font-extrabold text-2xl text-foreground">Project not found</h2>
+          <Link to="/" className="inline-block mt-3 text-primary hover:underline">Back to projects</Link>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="container max-w-6xl mx-auto px-4 py-6">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] items-start">
+          <section className="min-w-0">
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src={ownerProfile?.avatar_url || DEFAULT_AVATAR}
+                alt=""
+                className="w-12 h-12 rounded-full object-cover border border-border"
+              />
+              <div className="min-w-0">
+                <h1 className="font-heading font-extrabold text-xl sm:text-2xl text-foreground truncate">
+                  {project.name}
+                </h1>
+                {ownerProfile?.username ? (
+                  <Link to={`/users/${ownerProfile.username}`} className="text-sm text-muted-foreground hover:text-primary">
+                    @{ownerProfile.username}
+                  </Link>
+                ) : (
+                  <span className="text-sm text-muted-foreground">{project.owner_id ? "Community member" : "By Guest"}</span>
+                )}
+              </div>
+            </div>
+            {project.sb3_url ? (
+              <iframe
+                src={embedUrl}
+                title={`${project.name} project`}
+                allow="fullscreen"
+                className="w-full aspect-[4/3] rounded-xl border border-border bg-black"
+              />
+            ) : (
+              <img
+                src={project.thumbnail_url}
+                alt={project.name}
+                className="w-full aspect-[4/3] object-contain rounded-xl border border-border bg-card"
+              />
+            )}
+          </section>
+
+          <aside className="bg-card border border-border rounded-xl p-5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <button
+                onClick={handleLike}
+                className="flex items-center gap-1.5 px-2.5 py-2 rounded-md text-sm text-muted-foreground hover:text-heart"
+                aria-label={project.likedByUser ? "Unlike" : "Like"}
+              >
+                <Heart size={17} className={project.likedByUser ? "fill-heart-active text-heart-active" : ""} />
+                {project.likes}
+              </button>
+              <button
+                onClick={() => downloadProjectFile(project)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-secondary text-secondary-foreground hover:opacity-80"
+              >
+                <Download size={15} /> Download {projectFileType}
+              </button>
+              {project.category !== "jr" && (
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => window.open(getStudioUrl(project), "_blank", "noopener,noreferrer")}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90"
+                  >
+                    <ExternalLink size={15} /> Open in CattyMod
+                  </button>
+                  {isOwner && (
+                    <button
+                      onClick={() => setEditModalOpen(true)}
+                      className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary"
+                      aria-label="Edit project"
+                      title="Edit project"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            <h2 className="font-heading font-bold text-lg text-foreground">Description</h2>
+            <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap break-words">
+              {project.description || "No description provided."}
+            </p>
+            {project.extensions && (
+              <div className="mt-5">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Extensions</h3>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {project.extensions.split(",").map((extension) => (
+                    <span key={extension.trim()} className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded-full">
+                      {extension.trim()}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden">
+          <Comments projectId={project.id} />
+        </div>
+      </main>
+
+      {editModalOpen && (
+        <ProjectDetailModal
+          project={project}
+          initialEditing
+          onClose={() => setEditModalOpen(false)}
+          onToggleLike={handleToggleLike}
+          onChanged={handleProjectChanged}
+        />
+      )}
+    </div>
+  );
+};
+
+export default Project;
