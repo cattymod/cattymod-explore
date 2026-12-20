@@ -90,7 +90,7 @@ const Project = () => {
   const isOwner = (!!user && !!project?.owner_id && user.id === project.owner_id) || isAdmin;
   const projectFileType = project?.category === "jr" ? "SJR" : "CMP";
   const embedUrl = project
-    ? `https://studio.cattymod.app/embed?addons=pause&project_url=${encodeURIComponent(project.sb3_url)}`
+    ? `https://studio.cattymod.app/embed?settings-button&addons=pause&project_url=${encodeURIComponent(project.sb3_url)}`
     : "";
 
   if (loading) {
