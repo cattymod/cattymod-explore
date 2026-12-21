@@ -15,7 +15,7 @@ const Upload = () => {
   const [category, setCategory] = useState<"cattymod" | "jr">(params.get("category") === "jr" ? "jr" : "cattymod");
   const [validating, setValidating] = useState(false);
   const [width, setWidth] = useState(640);
-  const [height, setHeight] = useState(480);
+  const [height, setHeight] = useState(360);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
