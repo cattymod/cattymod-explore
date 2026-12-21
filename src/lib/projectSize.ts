@@ -1,5 +1,5 @@
 export const DEFAULT_WIDTH = 640;
-export const DEFAULT_HEIGHT = 480;
+export const DEFAULT_HEIGHT = 360;
 export function validateProjectSize(width: number, height: number): void {
   if (![width, height].every(value => Number.isInteger(value) && value >= 1 && value <= 8192)) {
     throw new Error("Width and height must be whole numbers from 1 to 8192.");
