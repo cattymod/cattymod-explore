@@ -146,7 +146,7 @@ const Project = () => {
                 src={embedUrl}
                 title={`${project.name} project`}
                 allow="fullscreen"
-                className="w-full rounded-xl border border-border bg-black"
+                className="w-full rounded-xl border border-border bg-white"
                 style={{ aspectRatio: `${project.width ?? 640} / ${project.height ?? 480}` }}
               />
             ) : (
