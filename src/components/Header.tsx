@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users } from "lucide-react";
+import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users, Settings } from "lucide-react";
 import cattyIcon from "@/assets/cattymod.svg.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -117,6 +117,7 @@ const Header = () => {
                     <UserIcon size={14} /> Profile
                   </Link>
                 )}
+                <Link to="/settings" className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-foreground hover:bg-secondary"><Settings size={14} /> Profile Settings</Link>
                 <button
                   onClick={signOut}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-foreground hover:bg-secondary"

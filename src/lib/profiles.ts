@@ -8,6 +8,7 @@ export interface Profile {
   avatar_url: string | null;
   bio: string | null;
   created_at: string;
+  theme?: "light" | "dark";
 }
 
 export const DEFAULT_AVATAR = "/default-thumbnail.png";
@@ -57,25 +58,30 @@ export async function getProfilesByUserIds(
 }
 
 export async function isUsernameAvailable(name: string): Promise<boolean> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("id")
     .ilike("username", name)
     .maybeSingle();
+  if (error) throw error;
   return !data;
 }
 
 export async function setUsername(name: string): Promise<void> {
+  const validation = validateUsername(name);
+  if (validation) throw new Error(validation);
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Not signed in");
   const { error } = await supabase
     .from("profiles")
     .update({ username: name })
-    .eq("user_id", u.user.id);
+    .eq("user_id", u.user.id).select("id").single();
   if (error) throw error;
+  window.dispatchEvent(new Event("profile-updated"));
 }
 
 export async function updateMyProfile(patch: {
+  theme?: "light" | "dark";
   display_name?: string;
   bio?: string;
   avatar_url?: string;
@@ -85,7 +91,7 @@ export async function updateMyProfile(patch: {
   const { error } = await supabase
     .from("profiles")
     .update(patch)
-    .eq("user_id", u.user.id);
+    .eq("user_id", u.user.id).select("id").single();
   if (error) throw error;
   window.dispatchEvent(new Event("profile-updated"));
 }

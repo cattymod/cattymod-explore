@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Upload as UploadIcon } from "lucide-react";
+import ProjectSizeFields from "@/components/ProjectSizeFields";
 import Header from "@/components/Header";
 import { addProject } from "@/lib/projects";
 import { validateProjectArchive } from "@/lib/projectArchive";
@@ -13,6 +14,8 @@ const Upload = () => {
   const [params] = useSearchParams();
   const [category, setCategory] = useState<"cattymod" | "jr">(params.get("category") === "jr" ? "jr" : "cattymod");
   const [validating, setValidating] = useState(false);
+  const [width, setWidth] = useState(640);
+  const [height, setHeight] = useState(480);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extensions, setExtensions] = useState("");
@@ -64,6 +67,8 @@ const Upload = () => {
         thumbnailFile,
         sb3File,
         category,
+        width,
+        height,
       });
       navigate("/");
     } catch (err: any) {
@@ -142,6 +147,8 @@ const Upload = () => {
               {validating ? "Checking project…" : sb3File ? sb3File.name : `Choose ${projectFileType} file`}
             </Button>
           </div>
+
+          <ProjectSizeFields width={width} height={height} onWidth={setWidth} onHeight={setHeight} disabled={submitting} />
 
           {error && <p className="text-destructive text-sm font-semibold">{error}</p>}
 

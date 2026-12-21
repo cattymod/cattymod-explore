@@ -29,6 +29,13 @@
       "when": 1797777570963,
       "tag": "0003_allow_guest_project_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797833599993,
+      "tag": "0004_project_dimensions_profile_theme_account_cleanup",
+      "breakpoints": true
     }
   ]
 }

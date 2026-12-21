@@ -30,3 +30,10 @@
 - [ ] Replace project clicks with individual /projects pages across all listings.
 - [ ] Add Scratch-style player, author heading, description, actions, comments and existing editor.
 - [ ] Verify navigation, Studio parameters, hearts and editing controls.
+
+# Project sizing and Profile Settings
+- [ ] Save width x height on uploads and edits; include size in Studio and player URLs.
+- [ ] Align descriptions beside the player.
+- [ ] Add profile settings with saved appearance, username, display name, bio and avatar.
+- [ ] Add confirmed Community-only account deletion and farewell screen.
+- [ ] Verify sizing, settings, permissions and confirmation flows.

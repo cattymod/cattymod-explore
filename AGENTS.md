@@ -7,3 +7,5 @@
 - Read public follower totals through the counts-only function, not raw follow rows, to keep individual relationships private.
 - Save project hearts through `toggle_project_like`, never direct like-table writes or separate counter updates, so access checks and counts stay consistent.
 - Scope collection membership reads to visible parent collections and projects, so all listings inherit their access rules.
+- Keep Studio open/embed URL generation centralized in project helpers so saved dimensions apply consistently.
+- Account deletion must derive the target from a verified caller, remove owned storage, and use the auth lifecycle trigger for transactional Community row cleanup; never accept a target user ID.

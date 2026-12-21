@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import Comments from "@/components/Comments";
 import { validateProjectArchive } from "@/lib/projectArchive";
 
+import ProjectSizeFields from "@/components/ProjectSizeFields";
+
 interface Props {
   project: Project;
   onClose: () => void;
@@ -22,6 +24,8 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
   const [liking, setLiking] = useState(false);
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(initialEditing);
+  const [width, setWidth] = useState(project.width ?? 640);
+  const [height, setHeight] = useState(project.height ?? 480);
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description);
   const [extensions, setExtensions] = useState(project.extensions);
@@ -67,6 +71,8 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
         extensions: extensions.trim(),
         thumbnailFile: thumbFile,
         sb3File,
+        width,
+        height,
       });
       await onChanged?.();
       toast.success(sb3File ? `${projectFileType} file replaced` : "Saved");
@@ -191,6 +197,8 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
                   </div>
                 )
               )}
+
+              {editing && <ProjectSizeFields width={width} height={height} onWidth={setWidth} onHeight={setHeight} disabled={busy} />}
 
               {editing && (
                 <div className="mt-3">

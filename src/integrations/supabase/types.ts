@@ -216,6 +216,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          theme: string
           user_id: string
           username: string | null
         }
@@ -226,6 +227,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          theme?: string
           user_id: string
           username?: string | null
         }
@@ -235,6 +237,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          theme?: string
           user_id?: string
           username?: string | null
         }
@@ -276,6 +279,7 @@ export type Database = {
           created_at: string
           description: string
           extensions: string
+          height: number
           id: string
           likes: number
           name: string
@@ -284,6 +288,7 @@ export type Database = {
           sb3_url: string
           thumbnail_url: string
           user_id: string | null
+          width: number
         }
         ComputedFields: never
         Insert: {
@@ -291,6 +296,7 @@ export type Database = {
           created_at?: string
           description?: string
           extensions?: string
+          height?: number
           id?: string
           likes?: number
           name: string
@@ -299,12 +305,14 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          width?: number
         }
         Update: {
           category?: string
           created_at?: string
           description?: string
           extensions?: string
+          height?: number
           id?: string
           likes?: number
           name?: string
@@ -313,6 +321,7 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          width?: number
         }
         Relationships: []
       }

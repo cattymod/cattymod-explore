@@ -18,6 +18,8 @@ import UsernamePrompt from "./components/UsernamePrompt";
 import NotFound from "./pages/NotFound.tsx";
 import Community from "./pages/Community";
 import Chat from "./pages/Chat";
+import AppearanceProvider from "./components/AppearanceProvider";
+import ProfileSettings from "./pages/ProfileSettings";
 import ParentUrlNotifier from "./components/ParentUrlNotifier";
 
 const queryClient = new QueryClient();
@@ -30,12 +32,12 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-
         <BrowserRouter>
           <ParentUrlNotifier />
           <AuthProvider>
+            <AppearanceProvider>
+            <Toaster />
+            <Sonner />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/projects/:id" element={<ProjectPage />} />
@@ -45,12 +47,14 @@ const App = () => {
               <Route path="/auth" element={<Auth />} />
               <Route path="/collections" element={<Collections />} />
               <Route path="/collections/:id" element={<CollectionDetail />} />
+              <Route path="/settings" element={<ProfileSettings />} />
               <Route path="/users/:username" element={<Profile />} />
               <Route path="/community/:section" element={<Community />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <UsernamePrompt />
+            </AppearanceProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

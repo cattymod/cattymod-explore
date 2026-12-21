@@ -5,7 +5,7 @@ const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive }
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { addProject, getStudioUrl, toggleLike, updateProject } from "./projects";
+import { addProject, getStudioUrl, getProjectEmbedUrl, toggleLike, updateProject } from "./projects";
 
 const testStorage = new Map<string, string>();
 const localStorageMock = {
@@ -39,6 +39,8 @@ it("publishes a signed-out project without an owner", async () => {
     name: "Guest Project",
     owner_id: null,
     sb3_filename: "Guest Project.cmp",
+    width: 640,
+    height: 480,
   }));
 });
 
@@ -72,6 +74,7 @@ it("includes the project title before the project URL when opening Studio", () =
   expect([...url.searchParams.entries()]).toEqual([
     ["project_title", "My Project"],
     ["project_url", "https://files.example/My%20Project.cmp?version=2"],
+    ["size", "640x480"],
   ]);
 });
 
@@ -120,5 +123,29 @@ it("rejects invalid replacement archives before uploading", async () => {
   setupReplacement();
   validateArchive.mockRejectedValue(new Error("Not a valid project"));
   await expect(updateProject("project-id", { sb3File: new File(["invalid"], "Project.cmp") })).rejects.toThrow("Not a valid project");
+  expect(upload).not.toHaveBeenCalled();
+});
+
+it("uses saved dimensions in both Studio and embed URLs", () => {
+  const project = { name: "Wide game", sb3_url: "https://files.example/game.cmp", width: 960, height: 540 };
+  expect(new URL(getStudioUrl(project)).searchParams.get("size")).toBe("960x540");
+  const embed = new URL(getProjectEmbedUrl(project));
+  expect(embed.pathname).toBe("/embed");
+  expect(embed.searchParams.get("size")).toBe("960x540");
+  expect(embed.searchParams.get("project_url")).toBe(project.sb3_url);
+});
+
+it("persists edited dimensions without replacing the archive", async () => {
+  const { update } = setupReplacement();
+  await updateProject("project-id", { width: 960, height: 540 });
+  expect(update).toHaveBeenCalledWith({ width: 960, height: 540 });
+  expect(upload).not.toHaveBeenCalled();
+});
+
+it("rejects invalid dimensions before saving or uploading", async () => {
+  setupReplacement();
+  await expect(updateProject("project-id", { width: 0, height: 480 })).rejects.toThrow("whole numbers");
+  expect(from).not.toHaveBeenCalled();
+  await expect(addProject({ name: "Invalid", description: "", extensions: "", thumbnailFile: null, sb3File: new File(["zip"], "game.cmp"), width: 640, height: 1.5 })).rejects.toThrow("whole numbers");
   expect(upload).not.toHaveBeenCalled();
 });

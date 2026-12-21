@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { getProjectSize, validateProjectSize } from "@/lib/projectSize";
 import { validateProjectArchive } from "@/lib/projectArchive";
 
 export interface Project {
@@ -15,6 +16,8 @@ export interface Project {
   sb3_filename: string;
   owner_id?: string | null;
   category?: "cattymod" | "jr";
+  width?: number;
+  height?: number;
 }
 
 type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
@@ -32,14 +35,26 @@ function mapProject(project: ProjectRow, likedByUser = false): Project {
     sb3_url: project.sb3_url || "",
     sb3_filename: project.sb3_filename || "",
     owner_id: project.owner_id ?? null,
+    width: project.width,
+    height: project.height,
     category: project.category === "jr" ? "jr" : "cattymod",
   };
 }
 
-export function getStudioUrl(project: Pick<Project, "name" | "sb3_url">): string {
+export function getStudioUrl(project: Pick<Project, "name" | "sb3_url" | "width" | "height">): string {
   const url = new URL("https://studio.cattymod.app/");
   url.searchParams.set("project_title", project.name);
   url.searchParams.set("project_url", project.sb3_url);
+  url.searchParams.set("size", getProjectSize(project));
+  return url.toString();
+}
+
+export function getProjectEmbedUrl(project: Pick<Project, "sb3_url" | "width" | "height">): string {
+  const url = new URL("https://studio.cattymod.app/embed");
+  url.searchParams.set("settings-button", "");
+  url.searchParams.set("addons", "pause");
+  url.searchParams.set("project_url", project.sb3_url);
+  url.searchParams.set("size", getProjectSize(project));
   return url.toString();
 }
 
@@ -108,6 +123,8 @@ export async function getProjectById(id: string): Promise<Project | null> {
 export async function updateProject(
   id: string,
   patch: {
+    width?: number;
+    height?: number;
     name?: string;
     description?: string;
     extensions?: string;
@@ -115,8 +132,13 @@ export async function updateProject(
     sb3File?: File | null;
   }
 ): Promise<void> {
+  if (patch.width !== undefined || patch.height !== undefined) {
+    validateProjectSize(patch.width ?? 640, patch.height ?? 480);
+  }
   if (patch.sb3File) await validateProjectArchive(patch.sb3File);
   const update: any = {};
+  if (patch.width !== undefined) update.width = patch.width;
+  if (patch.height !== undefined) update.height = patch.height;
   if (patch.name !== undefined) update.name = patch.name;
   if (patch.description !== undefined) update.description = patch.description;
   if (patch.extensions !== undefined) update.extensions = patch.extensions;
@@ -161,7 +183,10 @@ export async function addProject(data: {
   thumbnailFile: File | null;
   sb3File: File;
   category?: "cattymod" | "jr";
+  width?: number;
+  height?: number;
 }): Promise<void> {
+  validateProjectSize(data.width ?? 640, data.height ?? 480);
   await validateProjectArchive(data.sb3File);
   const projectId = crypto.randomUUID();
 
@@ -204,6 +229,8 @@ export async function addProject(data: {
     sb3_filename: data.sb3File.name,
     owner_id: userData.user?.id ?? null,
     category: data.category ?? "cattymod",
+    width: data.width ?? 640,
+    height: data.height ?? 480,
   });
 
   if (error) throw error;

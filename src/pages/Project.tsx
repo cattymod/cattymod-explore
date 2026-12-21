@@ -7,7 +7,7 @@ import ProjectDetailModal from "@/components/ProjectDetailModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DEFAULT_AVATAR, getProfilesByUserIds, type Profile } from "@/lib/profiles";
-import { downloadProjectFile, getProjectById, getStudioUrl, toggleLike, type Project as ProjectType } from "@/lib/projects";
+import { downloadProjectFile, getProjectById, getProjectEmbedUrl, getStudioUrl, toggleLike, type Project as ProjectType } from "@/lib/projects";
 import { toast } from "sonner";
 
 const Project = () => {
@@ -90,7 +90,7 @@ const Project = () => {
   const isOwner = (!!user && !!project?.owner_id && user.id === project.owner_id) || isAdmin;
   const projectFileType = project?.category === "jr" ? "SJR" : "CMP";
   const embedUrl = project
-    ? `https://studio.cattymod.app/embed?settings-button&addons=pause&project_url=${encodeURIComponent(project.sb3_url)}`
+    ? getProjectEmbedUrl(project)
     : "";
 
   if (loading) {
@@ -120,9 +120,7 @@ const Project = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-6xl mx-auto px-4 py-6">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] items-start">
-          <section className="min-w-0">
-            <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-4">
               <img
                 src={ownerProfile?.avatar_url || DEFAULT_AVATAR}
                 alt=""
@@ -141,18 +139,22 @@ const Project = () => {
                 )}
               </div>
             </div>
+        <div className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] items-start">
+          <section className="min-w-0">
             {project.sb3_url ? (
               <iframe
                 src={embedUrl}
                 title={`${project.name} project`}
                 allow="fullscreen"
-                className="w-full aspect-[4/3] rounded-xl border border-border bg-black"
+                className="w-full rounded-xl border border-border bg-black"
+                style={{ aspectRatio: `${project.width ?? 640} / ${project.height ?? 480}` }}
               />
             ) : (
               <img
                 src={project.thumbnail_url}
                 alt={project.name}
-                className="w-full aspect-[4/3] object-contain rounded-xl border border-border bg-card"
+                className="w-full object-contain rounded-xl border border-border bg-card"
+                style={{ aspectRatio: `${project.width ?? 640} / ${project.height ?? 480}` }}
               />
             )}
           </section>
