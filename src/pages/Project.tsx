@@ -190,12 +190,17 @@ const Project = () => {
       <main className="container max-w-6xl mx-auto px-4 py-6">
         {/* Project header */}
         <div className="flex items-center gap-3 mb-4">
-          <img
-            src={ownerProfile?.avatar_url || DEFAULT_AVATAR}
-            alt=""
-            className="w-12 h-12 rounded-full object-cover border border-border"
-          />
-
+<Link
+  to={ownerProfile?.username ? `/users/${ownerProfile.username}` : "#"}
+  className="shrink-0"
+  aria-label={`View @${ownerProfile?.username ?? "user"}'s profile`}
+>
+  <img
+    src={ownerProfile?.avatar_url || DEFAULT_AVATAR}
+    alt=""
+    className="w-12 h-12 rounded-full object-cover border border-border cursor-pointer hover:opacity-80 transition-opacity"
+  />
+</Link>
           <div className="min-w-0">
             <h1 className="font-heading font-extrabold text-xl sm:text-2xl text-foreground truncate">
               {project.name}
