@@ -40,7 +40,7 @@ it("publishes a signed-out project without an owner", async () => {
     owner_id: null,
     sb3_filename: "Guest Project.cmp",
     width: 640,
-    height: 480,
+    height: 360,
   }));
 });
 
@@ -74,7 +74,7 @@ it("includes the project title before the project URL when opening Studio", () =
   expect([...url.searchParams.entries()]).toEqual([
     ["project_title", "My Project"],
     ["project_url", "https://files.example/My%20Project.cmp?version=2"],
-    ["size", "640x480"],
+    ["size", "640x360"],
   ]);
 });
 
@@ -144,7 +144,7 @@ it("persists edited dimensions without replacing the archive", async () => {
 
 it("rejects invalid dimensions before saving or uploading", async () => {
   setupReplacement();
-  await expect(updateProject("project-id", { width: 0, height: 480 })).rejects.toThrow("whole numbers");
+  await expect(updateProject("project-id", { width: 0, height: 360 })).rejects.toThrow("whole numbers");
   expect(from).not.toHaveBeenCalled();
   await expect(addProject({ name: "Invalid", description: "", extensions: "", thumbnailFile: null, sb3File: new File(["zip"], "game.cmp"), width: 640, height: 1.5 })).rejects.toThrow("whole numbers");
   expect(upload).not.toHaveBeenCalled();
