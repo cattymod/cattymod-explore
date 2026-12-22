@@ -69,7 +69,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
       <div className="flex items-center gap-4"><img src={profile.avatar_url || DEFAULT_AVATAR} alt="Your profile picture" className="w-16 h-16 rounded-full object-cover" /><label className="text-sm font-semibold">Change profile picture<input type="file" accept="image/*" className="block mt-2 max-w-full text-xs" disabled={avatar.isPending} onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) avatar.mutate(file); }} /></label></div>
       <label className="block text-sm font-semibold">Username<input className={inputClass} value={username} onChange={e => setName(e.target.value)} minLength={3} maxLength={20} required pattern="[A-Za-z0-9_-]{3,20}" /></label>
       <p className="text-xs text-muted-foreground">3–20 letters, numbers, underscores or hyphens. Changing your username makes your old username available to others and changes your profile link.</p>
-      <label className="block text-sm font-semibold">Display name<input className={inputClass} maxLength={80} value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>
+      {/* <label className="block text-sm font-semibold">Display name<input className={inputClass} maxLength={80} value={displayName} onChange={e => setDisplayName(e.target.value)} /></label> */}
       <div className="block text-sm font-semibold"><span>Bio</span><RichTextEditor className="mt-1" maxLength={500} value={bio} onChange={setBio} aria-label="Profile description" /></div>
       {error && !step && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={save.isPending || avatar.isPending}>{save.isPending ? "Saving…" : "Save profile settings"}</Button>
