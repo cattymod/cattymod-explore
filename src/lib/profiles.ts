@@ -72,11 +72,27 @@ export async function setUsername(name: string): Promise<void> {
   if (validation) throw new Error(validation);
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Not signed in");
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .update({ username: name })
-    .eq("user_id", u.user.id).select("id").single();
+    .eq("user_id", u.user.id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+
+  if (!data) {
+    const displayName =
+      u.user.user_metadata?.display_name || u.user.email?.split("@")[0] || null;
+    const avatarUrl = u.user.user_metadata?.avatar_url || DEFAULT_AVATAR;
+    const { error: insertError } = await supabase.from("profiles").insert({
+      user_id: u.user.id,
+      username: name,
+      display_name: displayName,
+      avatar_url: avatarUrl,
+    });
+    if (insertError) throw insertError;
+  }
+
   window.dispatchEvent(new Event("profile-updated"));
 }
 
