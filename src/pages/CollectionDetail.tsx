@@ -14,6 +14,8 @@ import {
 } from "@/lib/collections";
 import { getProjects, type Project } from "@/lib/projects";
 import { toast } from "sonner";
+import RichText from "@/components/RichText";
+import RichTextEditor from "@/components/RichTextEditor";
 
 const CollectionDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -180,7 +182,7 @@ const CollectionDetail = () => {
               {collection.name}
             </h2>
             {collection.description && (
-              <p className="text-sm text-muted-foreground mt-1">{collection.description}</p>
+              <RichText className="text-sm text-muted-foreground mt-1">{collection.description}</RichText>
             )}
             <div className="flex items-center gap-3 mt-3">
               <span className="text-xs flex items-center gap-1 text-muted-foreground">
@@ -359,11 +361,12 @@ const CollectionDetail = () => {
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Name"
                 />
-                <textarea
-                  className="w-full px-3 py-2.5 rounded-lg bg-background border border-input text-foreground text-sm h-20 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                <RichTextEditor
+                  className="text-sm"
                   value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
+                  onChange={setEditDesc}
                   placeholder="Description"
+                  aria-label="Collection description"
                 />
                 <div>
                   <label className="text-xs font-semibold text-foreground mb-1 block">

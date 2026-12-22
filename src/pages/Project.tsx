@@ -10,6 +10,7 @@ import {
 import Comments from "@/components/Comments";
 import Header from "@/components/Header";
 import ProjectDetailModal from "@/components/ProjectDetailModal";
+import RichText from "@/components/RichText";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import {
@@ -434,9 +435,7 @@ const Project = () => {
               Description
             </h2>
 
-            <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap break-words">
-              {project.description || "No description provided."}
-            </p>
+            <RichText className="text-sm text-muted-foreground mt-2">{project.description || "No description provided."}</RichText>
 
             {project.extensions && (
               <div className="mt-5">

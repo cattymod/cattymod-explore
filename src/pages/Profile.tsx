@@ -18,6 +18,8 @@ import {
 import type { Project } from "@/lib/projects";
 import type { Collection } from "@/lib/collections";
 import { toast } from "sonner";
+import RichText from "@/components/RichText";
+import RichTextEditor from "@/components/RichTextEditor";
 
 type Tab = "studios" | "projects" | "about";
 
@@ -230,19 +232,17 @@ const ProfilePage = () => {
             </div>
 
             {!editing ? (
-              <p className="text-sm text-foreground/80 mt-3 whitespace-pre-wrap">
-                {profile.bio || (
-                  <span className="text-muted-foreground italic">No description yet.</span>
-                )}
-              </p>
+              profile.bio
+                ? <RichText className="text-sm text-foreground/80 mt-3">{profile.bio}</RichText>
+                : <p className="text-sm text-muted-foreground italic mt-3">No description yet.</p>
             ) : (
               <div className="mt-3">
-                <textarea
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm h-24 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                <RichTextEditor
                   placeholder="Tell people about yourself..."
                   value={bio}
-                  onChange={(e) => setBio(e.target.value)}
+                  onChange={setBio}
                   maxLength={500}
+                  aria-label="Profile description"
                 />
               </div>
             )}
@@ -391,13 +391,9 @@ const ProfilePage = () => {
           {tab === "about" && (
             <div className="bg-card border border-border rounded-xl p-5">
               <h3 className="font-heading font-bold text-foreground mb-2">About</h3>
-              <p className="text-sm text-foreground/80 whitespace-pre-wrap">
-                {profile.bio || (
-                  <span className="text-muted-foreground italic">
-                    This user hasn't written a description yet.
-                  </span>
-                )}
-              </p>
+              {profile.bio
+                ? <RichText className="text-sm text-foreground/80">{profile.bio}</RichText>
+                : <p className="text-sm text-muted-foreground italic">This user hasn't written a description yet.</p>}
             </div>
           )}
         </div>

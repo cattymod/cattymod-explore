@@ -9,6 +9,7 @@ import {
   getCollections,
 } from "@/lib/collections";
 import { toast } from "sonner";
+import RichTextEditor from "@/components/RichTextEditor";
 
 const Collections = () => {
   const { user } = useAuth();
@@ -149,11 +150,12 @@ const Collections = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
-                <textarea
-                  className="w-full px-3 py-2.5 rounded-lg bg-background border border-input text-foreground text-sm h-20 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                <RichTextEditor
+                  className="text-sm"
                   placeholder="Description (optional)"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={setDescription}
+                  aria-label="Collection description"
                 />
                 <div>
                   <label className="text-xs font-semibold text-foreground mb-1 block">

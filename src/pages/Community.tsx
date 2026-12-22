@@ -13,6 +13,8 @@ import { SECTIONS, createPost } from '@/lib/community';
 import { getProjects, toggleLike, type Project } from '@/lib/projects';
 import { getProfilesByUserIds, type Profile } from '@/lib/profiles';
 import { supabase } from '@/integrations/supabase/client';
+import RichText from '@/components/RichText';
+import RichTextEditor from '@/components/RichTextEditor';
 
 type Post = { id: string; user_id: string; section: string; title: string; body: string; javascript: string; created_at: string };
 export default function Community() {
@@ -69,7 +71,7 @@ export default function Community() {
       {posts.map(post => <article key={post.id} className="py-5 flex gap-3 items-start min-w-0">
         <div className="mt-1 text-primary">{codeSection ? <Code /> : <MessageCircle />}</div>
         <div className="min-w-0 flex-1"><Button variant="link" className="h-auto p-0 text-left whitespace-normal break-words text-lg font-bold" onClick={() => setSelected(post)}>{post.title}</Button>
-          <p className="text-sm text-muted-foreground mt-1 break-words line-clamp-2">{post.body}</p>
+          <RichText className="text-sm text-muted-foreground mt-1 line-clamp-2">{post.body}</RichText>
           <div className="mt-2 text-xs text-muted-foreground">{profiles[post.user_id]?.username ? <Link to={`/users/${profiles[post.user_id].username}`} className="text-primary">@{profiles[post.user_id].username}</Link> : 'Community member'} · {new Date(post.created_at).toLocaleDateString()}</div>
         </div>
       </article>)}
@@ -77,14 +79,14 @@ export default function Community() {
     <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>{section === 'game-jams' ? 'New game jam' : 'New post'}</DialogTitle></DialogHeader>
       <form className="space-y-4" onSubmit={e => { e.preventDefault(); publish(); }}>
         <label className="block text-sm font-semibold">Title<input required maxLength={120} value={title} onChange={e => setTitle(e.target.value)} className={fieldClass + ' mt-1'} /></label>
-        <label className="block text-sm font-semibold">{section === 'game-jams' ? 'Theme, dates and rules' : 'Description'}<textarea value={body} maxLength={10000} onChange={e => setBody(e.target.value)} className={fieldClass + ' mt-1 min-h-28'} /></label>
+        <div className="block text-sm font-semibold"><span>{section === 'game-jams' ? 'Theme, dates and rules' : 'Description'}</span><RichTextEditor className="mt-1" value={body} maxLength={10000} onChange={setBody} aria-label="Post description" /></div>
         {codeSection && <label className="block text-sm font-semibold">JavaScript<textarea value={javascript} maxLength={100000} onChange={e => setJavascript(e.target.value)} placeholder="Paste JavaScript…" className={fieldClass + ' mt-1 min-h-48 font-mono'} spellCheck={false} /></label>}
         <Button type="submit" disabled={busy || !title.trim()}><Send />Publish</Button>
       </form>
     </DialogContent></Dialog>
     <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="max-w-2xl max-h-[85dvh] overflow-y-auto">
       <DialogHeader><DialogTitle className="pr-6 break-words">{selected?.title}</DialogTitle></DialogHeader>
-      {selected && <><p className="text-sm whitespace-pre-wrap break-words">{selected.body}</p>{selected.javascript && <><pre className="overflow-x-auto max-h-80 rounded-md bg-muted p-4 text-xs"><code>{selected.javascript}</code></pre><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(selected.javascript); toast.success('JavaScript copied'); } catch { toast.error('Could not copy JavaScript'); } }}><Code />Copy JavaScript</Button></>}
+      {selected && <><RichText className="text-sm">{selected.body}</RichText>{selected.javascript && <><pre className="overflow-x-auto max-h-80 rounded-md bg-muted p-4 text-xs"><code>{selected.javascript}</code></pre><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(selected.javascript); toast.success('JavaScript copied'); } catch { toast.error('Could not copy JavaScript'); } }}><Code />Copy JavaScript</Button></>}
         {user?.id === selected.user_id && <Button variant="ghost" className="text-destructive" onClick={() => remove(selected.id)}><Trash2 />Delete post</Button>}
         <Comments postId={selected.id} />
       </>}

@@ -7,6 +7,7 @@ import { addProject } from "@/lib/projects";
 import { validateProjectArchive } from "@/lib/projectArchive";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import RichTextEditor from "@/components/RichTextEditor";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -110,7 +111,7 @@ const Upload = () => {
 
           <div>
             <label className="text-sm font-semibold text-foreground mb-1 block">Description</label>
-            <textarea className={inputClass + " resize-none h-24"} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does your project do?" />
+            <RichTextEditor className="mt-1" value={description} onChange={setDescription} placeholder="What does your project do?" aria-label="Project description" />
           </div>
 
           <div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getProjects, type Project } from "@/lib/projects";
+import RichText from "@/components/RichText";
 
 const Embed = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -63,9 +64,7 @@ const Embed = () => {
               <p className="text-xs font-bold truncate" style={{ color: "#e2e8f0" }}>
                 {p.name}
               </p>
-              <p className="text-[10px] truncate mt-0.5" style={{ color: "#64748b" }}>
-                {p.description}
-              </p>
+              <RichText className="text-[10px] truncate mt-0.5" linkify={false} style={{ color: "#64748b" }}>{p.description}</RichText>
             </div>
           </a>
         ))}

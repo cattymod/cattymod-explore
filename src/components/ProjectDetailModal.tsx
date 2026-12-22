@@ -6,6 +6,8 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import Comments from "@/components/Comments";
 import { validateProjectArchive } from "@/lib/projectArchive";
+import RichText from "@/components/RichText";
+import RichTextEditor from "@/components/RichTextEditor";
 
 import ProjectSizeFields from "@/components/ProjectSizeFields";
 
@@ -160,15 +162,14 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
               </div>
 
               {editing ? (
-                <textarea
+                <RichTextEditor
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full mt-3 px-2 py-1 rounded-md bg-background border border-input text-foreground text-sm h-20 resize-none"
+                  onChange={setDescription}
+                  className="mt-3"
+                  aria-label="Project description"
                 />
               ) : (
-                <p className="text-sm text-muted-foreground mt-3 whitespace-pre-wrap">
-                  {project.description || "No description provided."}
-                </p>
+                <RichText className="text-sm text-muted-foreground mt-3">{project.description || "No description provided."}</RichText>
               )}
 
               {editing ? (

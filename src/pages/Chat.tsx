@@ -9,6 +9,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { canReadChat, sendMessage } from '@/lib/community';
 import { supabase } from '@/integrations/supabase/client';
 import { getProfilesByUserIds, type Profile } from '@/lib/profiles';
+import RichText from '@/components/RichText';
+import RichTextEditor from '@/components/RichTextEditor';
 
 type Message = { id: string; user_id: string; body: string; created_at: string };
 export default function Chat() {
@@ -37,9 +39,9 @@ export default function Chat() {
     {authLoading ? <p>Loading…</p> : !user ? <div className="py-10"><p className="text-muted-foreground mb-4">Sign in to join CattyMod Help and General Chat.</p><Button asChild><Link to="/auth">Sign in</Link></Button></div> : <>
       <div className="flex gap-2 mb-4" role="group" aria-label="Chat channels">{(['help', 'general'] as const).map(id => <Button key={id} variant={channel === id ? 'secondary' : 'outline'} aria-pressed={channel === id} onClick={() => { setChannel(id); setBody(''); }}>{id === 'help' ? 'CattyMod Help' : 'General Chat'}</Button>)}</div>
       <div className="border-y border-border max-h-[50dvh] min-h-48 overflow-y-auto py-4 space-y-5" aria-live="polite">
-        {loading ? <p className="text-muted-foreground">Loading messages…</p> : rows.length === 0 ? <p className="text-muted-foreground">No messages yet.</p> : rows.map(row => <article key={row.id} className="flex gap-3 items-start"><div className="flex-1 min-w-0"><div className="flex gap-2 flex-wrap items-baseline">{profiles[row.user_id]?.username ? <Link className="text-sm font-bold text-primary" to={`/users/${profiles[row.user_id].username}`}>@{profiles[row.user_id].username}</Link> : <span className="text-sm font-bold">Community member</span>}<time className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString()}</time></div><p className="whitespace-pre-wrap break-words text-sm mt-1">{row.body}</p></div>{row.user_id === user.id && <Button variant="ghost" size="icon" title="Delete message" aria-label="Delete message" onClick={() => remove(row.id)}><Trash2 /></Button>}</article>)}
+        {loading ? <p className="text-muted-foreground">Loading messages…</p> : rows.length === 0 ? <p className="text-muted-foreground">No messages yet.</p> : rows.map(row => <article key={row.id} className="flex gap-3 items-start"><div className="flex-1 min-w-0"><div className="flex gap-2 flex-wrap items-baseline">{profiles[row.user_id]?.username ? <Link className="text-sm font-bold text-primary" to={`/users/${profiles[row.user_id].username}`}>@{profiles[row.user_id].username}</Link> : <span className="text-sm font-bold">Community member</span>}<time className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString()}</time></div><RichText className="text-sm mt-1">{row.body}</RichText></div>{row.user_id === user.id && <Button variant="ghost" size="icon" title="Delete message" aria-label="Delete message" onClick={() => remove(row.id)}><Trash2 /></Button>}</article>)}
       </div>
-      <form className="mt-4 flex items-end gap-3" onSubmit={e => { e.preventDefault(); submit(); }}><textarea aria-label="Message" placeholder={channel === 'help' ? 'Ask about CattyMod…' : 'Write a message…'} maxLength={2000} value={body} onChange={e => setBody(e.target.value)} className="min-w-0 flex-1 rounded-md border border-input bg-card p-3 text-sm min-h-20" /><Button type="submit" disabled={busy || !body.trim()} aria-label="Send message" title="Send message" size="icon"><Send /></Button></form>
+      <form className="mt-4 flex items-end gap-3" onSubmit={e => { e.preventDefault(); submit(); }}><RichTextEditor className="min-w-0 flex-1" aria-label="Message" placeholder={channel === 'help' ? 'Ask about CattyMod…' : 'Write a message…'} maxLength={2000} value={body} onChange={setBody} /><Button type="submit" disabled={busy || !body.trim()} aria-label="Send message" title="Send message" size="icon"><Send /></Button></form>
     </>}
   </main></div>;
 }

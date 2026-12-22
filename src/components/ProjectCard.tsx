@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Heart, Flag } from "lucide-react";
 import { type Project } from "@/lib/projects";
 import { toast } from "sonner";
+import RichText from "@/components/RichText";
 
 interface Props {
   project: Project;
@@ -53,7 +54,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
         ) : project.owner_id ? null : (
           <p className="text-xs text-muted-foreground/70 italic mt-0.5">By Guest</p>
         )}
-        <Link to={`/projects/${project.id}`} className="block"><p className="text-xs text-muted-foreground mt-1 line-clamp-2">{project.description}</p></Link>
+        <Link to={`/projects/${project.id}`} className="block"><RichText className="text-xs text-muted-foreground mt-1 line-clamp-2" linkify={false}>{project.description}</RichText></Link>
         <div className="flex items-center justify-between mt-2">
           {project.extensions && (
             <div className="flex flex-wrap gap-1 max-w-[60%]">
