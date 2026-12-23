@@ -58,6 +58,12 @@ export function getProjectEmbedUrl(project: Pick<Project, "sb3_url" | "width" | 
   return url.toString();
 }
 
+export function getJrProjectEmbedUrl(project: Pick<Project, "sb3_url">): string {
+  const url = new URL("https://jr.cattymod.app/embed");
+  url.searchParams.set("project_url", project.sb3_url);
+  return url.toString();
+}
+
 export function downloadProjectFile(project: Pick<Project, "sb3_url" | "sb3_filename">): void {
   const url = new URL(project.sb3_url);
   // The download query forces public storage URLs to return the file as an attachment.
