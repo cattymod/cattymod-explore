@@ -5,7 +5,7 @@ const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive }
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { addProject, getStudioUrl, getProjectEmbedUrl, toggleLike, updateProject } from "./projects";
+import { addProject, getStudioUrl, getProjectEmbedUrl, getJrProjectEmbedUrl, toggleLike, updateProject } from "./projects";
 
 const testStorage = new Map<string, string>();
 const localStorageMock = {
@@ -133,6 +133,14 @@ it("uses saved dimensions in both Studio and embed URLs", () => {
   expect(embed.pathname).toBe("/embed");
   expect(embed.searchParams.get("size")).toBe("960x540");
   expect(embed.searchParams.get("project_url")).toBe(project.sb3_url);
+});
+
+it("encodes the project file URL for the CattyMod Jr player", () => {
+  const projectUrl = "https://files.example/My%20Project.sjr?version=2";
+  const embed = new URL(getJrProjectEmbedUrl({ sb3_url: projectUrl }));
+  expect(embed.origin).toBe("https://jr.cattymod.app");
+  expect(embed.pathname).toBe("/embed");
+  expect(embed.searchParams.get("project_url")).toBe(projectUrl);
 });
 
 it("persists edited dimensions without replacing the archive", async () => {

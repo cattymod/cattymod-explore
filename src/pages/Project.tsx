@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Heart,
   Pencil,
-  ListOrdered,
 } from "lucide-react";
 import Comments from "@/components/Comments";
 import Header from "@/components/Header";
@@ -22,6 +21,7 @@ import {
   downloadProjectFile,
   getProjectById,
   getProjectEmbedUrl,
+  getJrProjectEmbedUrl,
   getStudioUrl,
   toggleLike,
   type Project as ProjectType,
@@ -149,7 +149,9 @@ const Project = () => {
   const projectFileType = isJrProject ? "SJR" : "CMP";
 
   const embedUrl = project
-    ? getProjectEmbedUrl(project)
+    ? isJrProject
+      ? getJrProjectEmbedUrl(project)
+      : getProjectEmbedUrl(project)
     : "";
 
   if (loading) {
@@ -225,131 +227,9 @@ const Project = () => {
         </div>
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] items-start">
-          {/* Project preview or Jr instructions */}
+          {/* Project preview */}
           <section className="min-w-0">
-            {isJrProject ? (
-              <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="p-3 rounded-xl bg-secondary">
-                    <ListOrdered
-                      size={24}
-                      className="text-foreground"
-                    />
-                  </div>
-
-                  <div>
-                    <h2 className="font-heading font-bold text-xl text-foreground">
-                      How to open this project
-                    </h2>
-
-                    <p className="text-sm text-muted-foreground">
-                      Follow these steps to load this CattyMod Jr. project.
-                    </p>
-                  </div>
-                </div>
-
-                <ol className="space-y-5">
-                  <li className="flex gap-3">
-                    <span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                      1
-                    </span>
-
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        Open CattyMod Jr.
-                      </p>
-
-                      <a
-                        href="https://jr.cattymod.app"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-primary hover:underline"
-                      >
-                        jr.cattymod.app{" "}
-                        <ExternalLink
-                          size={13}
-                          className="inline"
-                        />
-                      </a>
-                    </div>
-                  </li>
-
-                  <li className="flex gap-3">
-                    <span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                      2
-                    </span>
-
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        Create a new project
-                      </p>
-
-                      <p className="text-sm text-muted-foreground">
-                        Start a blank project in CattyMod Jr.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li className="flex gap-3">
-                    <span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                      3
-                    </span>
-
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        Open Project Info
-                      </p>
-
-                      <p className="text-sm text-muted-foreground">
-                        Click the Project Info button in the top-right corner.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li className="flex gap-3">
-                    <span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                      4
-                    </span>
-
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        Choose Open
-                      </p>
-
-                      <p className="text-sm text-muted-foreground">
-                        Select the Open option to load an existing project.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li className="flex gap-3">
-                    <span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                      5
-                    </span>
-
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        Download and upload the SJR file
-                      </p>
-
-                      <p className="text-sm text-muted-foreground">
-                        Click the Download SJR button below to download this
-                        project. Then select the downloaded SJR file when
-                        prompted by CattyMod Jr.
-                      </p>
-                    </div>
-                  </li>
-                </ol>
-
-                <button
-                  onClick={() => downloadProjectFile(project)}
-                  className="mt-7 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:opacity-90"
-                >
-                  <Download size={17} />
-                  Download SJR Project
-                </button>
-              </div>
-            ) : project.sb3_url ? (
+            {project.sb3_url ? (
               <iframe
                 src={embedUrl}
                 title={`${project.name} project`}
