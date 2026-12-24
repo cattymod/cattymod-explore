@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,11 +37,6 @@ function SettingsForm({ profile }: { profile: Profile }) {
     onSuccess: () => { refresh(); toast.success("Appearance saved"); },
     onError: () => toast.error("Couldn't save appearance. Please try again."),
   });
-  const accentColor = useMutation({
-    mutationFn: (enabled: boolean) => updateMyProfile({ accent_color: enabled }),
-    onSuccess: () => { refresh(); toast.success("Accent color saved"); },
-    onError: () => toast.error("Couldn't save accent color. Please try again."),
-  });
   const avatar = useMutation({
     mutationFn: async (file: File) => { await updateMyProfile({ avatar_url: await uploadAvatar(file) }); },
     onSuccess: () => { refresh(); toast.success("Profile picture saved"); },
@@ -69,13 +63,6 @@ function SettingsForm({ profile }: { profile: Profile }) {
       <h2 className="font-bold text-lg mb-3">Appearance</h2>
       <div className="flex gap-3">{(["light", "dark"] as const).map(theme => <Button key={theme} variant={profile.theme === theme ? "default" : "outline"} aria-pressed={profile.theme === theme} disabled={appearance.isPending} onClick={() => appearance.mutate(theme)}>{theme === "light" ? "Light mode" : "Dark mode"}</Button>)}</div>
       <p className="text-sm text-muted-foreground mt-3">Your choice follows your Community account.</p>
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <div>
-          <label htmlFor="accent-color" className="font-semibold">Accent Color</label>
-          <p className="text-sm text-muted-foreground">Use a more vibrant color palette throughout the Community.</p>
-        </div>
-        <Switch id="accent-color" checked={profile.accent_color ?? false} disabled={accentColor.isPending} onCheckedChange={enabled => accentColor.mutate(enabled)} aria-label="Accent Color" />
-      </div>
     </section>
     <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="rounded-xl border border-border bg-card p-5 space-y-4">
       <h2 className="font-bold text-lg">Your profile</h2>

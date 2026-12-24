@@ -70,22 +70,6 @@
     --input: 210 20% 20%;
     --ring: 205 80% 63%;
   }
-
-  :root.accent-color {
-    --primary: 265 82% 58%;
-    --secondary: 265 65% 92%;
-    --secondary-foreground: 265 55% 28%;
-    --accent: 325 80% 62%;
-    --ring: 265 82% 58%;
-  }
-
-  :root.dark.accent-color {
-    --primary: 265 82% 68%;
-    --secondary: 265 35% 22%;
-    --secondary-foreground: 265 50% 88%;
-    --accent: 325 75% 62%;
-    --ring: 265 82% 68%;
-  }
 }
 
 @layer base {
