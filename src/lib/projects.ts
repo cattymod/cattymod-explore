@@ -3,6 +3,14 @@ import type { Database } from "@/integrations/supabase/types";
 import { getProjectSize, validateProjectSize } from "@/lib/projectSize";
 import { validateProjectArchive } from "@/lib/projectArchive";
 
+export const PROJECT_REACTIONS = ["❤️", "👍", "🎉", "🤣"] as const;
+export type ProjectReaction = (typeof PROJECT_REACTIONS)[number];
+export type ProjectReactionCounts = Record<ProjectReaction, number>;
+
+function emptyReactionCounts(): ProjectReactionCounts {
+  return { "❤️": 0, "👍": 0, "🎉": 0, "🤣": 0 };
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -10,7 +18,9 @@ export interface Project {
   extensions: string;
   thumbnail_url: string;
   likes: number;
-  likedByUser: boolean;
+  reaction: ProjectReaction | null;
+  reactionCounts: ProjectReactionCounts;
+  views: number;
   created_at: string;
   sb3_url: string;
   sb3_filename: string;
@@ -22,7 +32,11 @@ export interface Project {
 
 type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 
-function mapProject(project: ProjectRow, likedByUser = false): Project {
+function mapProject(
+  project: ProjectRow,
+  visitorReaction: ProjectReaction | null = null,
+  reactionCounts = emptyReactionCounts(),
+): Project {
   return {
     id: project.id,
     name: project.name,
@@ -30,7 +44,9 @@ function mapProject(project: ProjectRow, likedByUser = false): Project {
     extensions: project.extensions || "",
     thumbnail_url: project.thumbnail_url,
     likes: project.likes,
-    likedByUser,
+    reaction: visitorReaction,
+    reactionCounts,
+    views: project.views,
     created_at: project.created_at,
     sb3_url: project.sb3_url || "",
     sb3_filename: project.sb3_filename || "",
@@ -95,14 +111,25 @@ export async function getProjects(): Promise<Project[]> {
 
   if (error || !projects) return [];
 
-  const { data: likes } = await supabase
+  const { data: reactions, error: reactionsError } = await supabase
     .from("project_likes")
-    .select("project_id")
-    .eq("visitor_id", visitorId);
+    .select("project_id, visitor_id, reaction");
+  if (reactionsError) throw reactionsError;
 
-  const likedSet = new Set((likes || []).map((like) => like.project_id));
+  const visitorReactions = new Map<string, ProjectReaction>();
+  const countsByProject = new Map<string, ProjectReactionCounts>();
+  for (const reaction of reactions || []) {
+    const counts = countsByProject.get(reaction.project_id) ?? emptyReactionCounts();
+    counts[reaction.reaction as ProjectReaction] += 1;
+    countsByProject.set(reaction.project_id, counts);
+    if (reaction.visitor_id === visitorId) {
+      visitorReactions.set(reaction.project_id, reaction.reaction as ProjectReaction);
+    }
+  }
 
-  return projects.map((project) => mapProject(project, likedSet.has(project.id)));
+  return projects.map((project) =>
+    mapProject(project, visitorReactions.get(project.id) ?? null, countsByProject.get(project.id) ?? emptyReactionCounts()),
+  );
 }
 
 export async function getProjectById(id: string): Promise<Project | null> {
@@ -116,14 +143,34 @@ export async function getProjectById(id: string): Promise<Project | null> {
   if (!project) return null;
 
   const visitorId = getVisitorId();
-  const { data: like } = await supabase
+  const { data: reactions, error: reactionsError } = await supabase
     .from("project_likes")
-    .select("project_id")
-    .eq("visitor_id", visitorId)
-    .eq("project_id", id)
-    .maybeSingle();
+    .select("visitor_id, reaction")
+    .eq("project_id", id);
+  if (reactionsError) throw reactionsError;
+  const reactionCounts = emptyReactionCounts();
+  let visitorReaction: ProjectReaction | null = null;
+  for (const row of reactions || []) {
+    const reaction = row.reaction as ProjectReaction;
+    reactionCounts[reaction] += 1;
+    if (row.visitor_id === visitorId) visitorReaction = reaction;
+  }
 
-  return mapProject(project, !!like);
+  const mappedProject = mapProject(project, visitorReaction, reactionCounts);
+  mappedProject.views = (await recordProjectViewIfSignedIn(id)) ?? mappedProject.views;
+  return mappedProject;
+}
+
+export async function recordProjectViewIfSignedIn(projectId: string): Promise<number | null> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data.user) return null;
+
+  const { data: views, error: viewError } = await supabase.rpc("record_project_view", {
+    p_project_id: projectId,
+  });
+  if (viewError) throw viewError;
+  return views;
 }
 
 export async function updateProject(
@@ -242,11 +289,12 @@ export async function addProject(data: {
   if (error) throw error;
 }
 
-export async function toggleLike(id: string): Promise<void> {
+export async function toggleReaction(id: string, reaction: ProjectReaction): Promise<void> {
   const visitorId = getVisitorId();
-  const { error } = await supabase.rpc("toggle_project_like", {
+  const { error } = await supabase.rpc("toggle_project_reaction", {
     p_project_id: id,
     p_visitor_id: visitorId,
+    p_reaction: reaction,
   });
   if (error) throw error;
 }

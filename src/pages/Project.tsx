@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Download,
+  Eye,
   ExternalLink,
-  Heart,
   Pencil,
 } from "lucide-react";
 import Comments from "@/components/Comments";
@@ -23,10 +23,12 @@ import {
   getProjectEmbedUrl,
   getJrProjectEmbedUrl,
   getStudioUrl,
-  toggleLike,
+  toggleReaction,
   type Project as ProjectType,
+  type ProjectReaction,
 } from "@/lib/projects";
 import { toast } from "sonner";
+import ProjectReactions from "@/components/ProjectReactions";
 
 const Project = () => {
   const { id } = useParams<{ id: string }>();
@@ -105,23 +107,9 @@ const Project = () => {
     };
   }, [loadProject]);
 
-  const handleToggleLike = async (projectId: string) => {
-    await toggleLike(projectId);
+  const handleReaction = async (projectId: string, reaction: ProjectReaction) => {
+    await toggleReaction(projectId, reaction);
     await loadProject();
-  };
-
-  const handleLike = async () => {
-    if (!project) return;
-
-    try {
-      await handleToggleLike(project.id);
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Couldn't save your heart. Please try again."
-      );
-    }
   };
 
   const handleProjectChanged = async () => {
@@ -255,23 +243,11 @@ const Project = () => {
           {/* Project information */}
           <aside className="bg-card border border-border rounded-xl p-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-5">
-              <button
-                onClick={handleLike}
-                className="flex items-center gap-1.5 px-2.5 py-2 rounded-md text-sm text-muted-foreground hover:text-heart"
-                aria-label={
-                  project.likedByUser ? "Unlike" : "Like"
-                }
-              >
-                <Heart
-                  size={17}
-                  className={
-                    project.likedByUser
-                      ? "fill-heart-active text-heart-active"
-                      : ""
-                  }
-                />
-                {project.likes}
-              </button>
+              <ProjectReactions project={project} onReact={handleReaction} />
+              <span className="inline-flex items-center gap-1 px-2 py-1.5 text-sm text-muted-foreground" aria-label={`${project.views} views`}>
+                <Eye size={16} />
+                {project.views}
+              </span>
 
               <button
                 onClick={() => downloadProjectFile(project)}
@@ -352,7 +328,7 @@ const Project = () => {
           project={project}
           initialEditing
           onClose={() => setEditModalOpen(false)}
-          onToggleLike={handleToggleLike}
+          onReact={handleReaction}
           onChanged={handleProjectChanged}
         />
       )}

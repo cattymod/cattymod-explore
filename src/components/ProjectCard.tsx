@@ -1,36 +1,17 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Flag } from "lucide-react";
-import { type Project } from "@/lib/projects";
-import { toast } from "sonner";
+import { Eye, Flag } from "lucide-react";
+import { type Project, type ProjectReaction } from "@/lib/projects";
 import RichText from "@/components/RichText";
+import ProjectReactions from "@/components/ProjectReactions";
 
 interface Props {
   project: Project;
-  onToggleLike: (id: string) => void | Promise<void>;
+  onReact: (id: string, reaction: ProjectReaction) => void | Promise<void>;
   onChanged?: () => void;
   ownerUsername?: string | null;
 }
 
-const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props) => {
-  const [animating, setAnimating] = useState(false);
-  const [liking, setLiking] = useState(false);
-
-  const handleLike = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (liking) return;
-    setLiking(true);
-    setAnimating(true);
-    setTimeout(() => setAnimating(false), 300);
-    try {
-      await onToggleLike(project.id);
-    } catch {
-      toast.error("Couldn't save your heart. Please try again.");
-    } finally {
-      setLiking(false);
-    }
-  };
-
+const ProjectCard = ({ project, onReact, onChanged, ownerUsername }: Props) => {
   return (
     <div className="group rounded-lg overflow-hidden bg-card shadow-sm border border-border hover:shadow-md transition-shadow">
       <Link to={`/projects/${project.id}`} className="block aspect-square overflow-hidden">
@@ -69,20 +50,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
             </div>
           )}
           <div className="flex items-center gap-2 ml-auto">
-            <button
-              onClick={handleLike}
-              disabled={liking}
-              className="flex items-center gap-1"
-              aria-label={project.likedByUser ? "Unlike" : "Like"}
-            >
-              <Heart
-                size={16}
-                className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
-                  project.likedByUser ? "fill-heart-active text-heart-active" : "text-muted-foreground hover:text-heart"
-                }`}
-              />
-              <span className="text-xs text-muted-foreground">{project.likes}</span>
-            </button>
+            <ProjectReactions project={project} onReact={onReact} compact />
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -94,6 +62,10 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
               <Flag size={14} />
             </button>
           </div>
+        </div>
+        <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground" aria-label={`${project.views} views`}>
+          <Eye size={13} />
+          <span>{project.views}</span>
         </div>
       </div>
     </div>

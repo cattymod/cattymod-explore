@@ -248,6 +248,7 @@ export type Database = {
           created_at: string
           id: string
           project_id: string
+          reaction: string
           visitor_id: string
         }
         ComputedFields: never
@@ -255,12 +256,14 @@ export type Database = {
           created_at?: string
           id?: string
           project_id: string
+          reaction?: string
           visitor_id: string
         }
         Update: {
           created_at?: string
           id?: string
           project_id?: string
+          reaction?: string
           visitor_id?: string
         }
         Relationships: [
@@ -288,6 +291,7 @@ export type Database = {
           sb3_url: string
           thumbnail_url: string
           user_id: string | null
+          views: number
           width: number
         }
         ComputedFields: never
@@ -305,6 +309,7 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          views?: number
           width?: number
         }
         Update: {
@@ -321,6 +326,7 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          views?: number
           width?: number
         }
         Relationships: []
@@ -394,6 +400,14 @@ export type Database = {
       toggle_project_like: {
         Args: { p_project_id: string; p_visitor_id: string }
         Returns: boolean
+      }
+      toggle_project_reaction: {
+        Args: { p_project_id: string; p_visitor_id: string; p_reaction: string }
+        Returns: boolean
+      }
+      record_project_view: {
+        Args: { p_project_id: string }
+        Returns: number
       }
     }
     Enums: {

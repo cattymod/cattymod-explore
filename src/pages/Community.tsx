@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/useAuth';
 import { SECTIONS, createPost } from '@/lib/community';
-import { getProjects, toggleLike, type Project } from '@/lib/projects';
+import { getProjects, toggleReaction, type Project } from '@/lib/projects';
 import { getProfilesByUserIds, type Profile } from '@/lib/profiles';
 import { supabase } from '@/integrations/supabase/client';
 import RichText from '@/components/RichText';
@@ -66,7 +66,7 @@ export default function Community() {
       <h2 className="font-heading text-2xl font-extrabold">{definition?.label || 'Section not found'}</h2>
       {definition && (section === 'jr' ? <Button asChild><Link to="/upload?category=jr"><Plus />Share project</Link></Button> : user ? <Button onClick={() => setCreating(true)}><Plus />{section === 'game-jams' ? 'New game jam' : section === 'feedback' ? 'Give feedback' : 'New post'}</Button> : <Button asChild variant="outline"><Link to="/auth">Sign in to post</Link></Button>)}
     </div>
-    {loading ? <p className="text-muted-foreground py-8">Loading…</p> : section === 'jr' ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">{projects.map(p => <ProjectCard key={p.id} project={p} ownerUsername={p.owner_id ? profiles[p.owner_id]?.username : null} onChanged={() => load()} onToggleLike={async id => { await toggleLike(id); await load(false); }} />)}{projects.length === 0 && <p className="col-span-full py-10 text-muted-foreground">No CattyMod Jr projects yet.</p>}</div> : <div className="divide-y divide-border">
+    {loading ? <p className="text-muted-foreground py-8">Loading…</p> : section === 'jr' ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">{projects.map(p => <ProjectCard key={p.id} project={p} ownerUsername={p.owner_id ? profiles[p.owner_id]?.username : null} onChanged={() => load()} onReact={async (id, reaction) => { await toggleReaction(id, reaction); await load(false); }} />)}{projects.length === 0 && <p className="col-span-full py-10 text-muted-foreground">No CattyMod Jr projects yet.</p>}</div> : <div className="divide-y divide-border">
       {posts.length === 0 && <p className="py-10 text-muted-foreground">No posts yet.</p>}
       {posts.map(post => <article key={post.id} className="py-5 flex gap-3 items-start min-w-0">
         <div className="mt-1 text-primary">{codeSection ? <Code /> : <MessageCircle />}</div>

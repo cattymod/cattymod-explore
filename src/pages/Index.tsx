@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import CommunityNav from "@/components/CommunityNav";
 import PadletMigrationCard from "@/components/PadletMigrationCard";
 import ProjectCard from "@/components/ProjectCard";
-import { getProjects, toggleLike, type Project } from "@/lib/projects";
+import { getProjects, toggleReaction, type Project, type ProjectReaction } from "@/lib/projects";
 import { getProfilesByUserIds } from "@/lib/profiles";
 
 const Index = () => {
@@ -40,8 +40,8 @@ const Index = () => {
     );
   }, [regularProjects, search]);
 
-  const handleToggleLike = useCallback(async (id: string) => {
-    await toggleLike(id);
+  const handleReaction = useCallback(async (id: string, reaction: ProjectReaction) => {
+    await toggleReaction(id, reaction);
     await loadProjects();
   }, [loadProjects]);
 
@@ -67,7 +67,7 @@ const Index = () => {
             <ProjectCard
               key={p.id}
               project={p}
-              onToggleLike={handleToggleLike}
+              onReact={handleReaction}
               onChanged={loadProjects}
               ownerUsername={p.owner_id ? usernames[p.owner_id] ?? null : null}
             />

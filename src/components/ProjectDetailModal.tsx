@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Heart, X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-react";
+import { X, Download, ExternalLink, Pencil, Trash2, Save } from "lucide-react";
 import { downloadProjectFile, getStudioUrl, updateProject, deleteProject, type Project } from "@/lib/projects";
+import type { ProjectReaction } from "@/lib/projects";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
@@ -10,20 +11,19 @@ import RichText from "@/components/RichText";
 import RichTextEditor from "@/components/RichTextEditor";
 
 import ProjectSizeFields from "@/components/ProjectSizeFields";
+import ProjectReactions from "@/components/ProjectReactions";
 
 interface Props {
   project: Project;
   onClose: () => void;
   initialEditing?: boolean;
-  onToggleLike: (id: string) => void | Promise<void>;
+  onReact: (id: string, reaction: ProjectReaction) => void | Promise<void>;
   onChanged?: () => void | Promise<void>;
 }
 
-const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initialEditing = false }: Props) => {
+const ProjectDetailModal = ({ project, onClose, onReact, onChanged, initialEditing = false }: Props) => {
   const { user } = useAuth();
   const isAdmin = useIsAdmin();
-  const [animating, setAnimating] = useState(false);
-  const [liking, setLiking] = useState(false);
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(initialEditing);
   const [width, setWidth] = useState(project.width ?? 640);
@@ -48,20 +48,6 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
   const handleClose = () => {
     setVisible(false);
     setTimeout(onClose, 300);
-  };
-
-  const handleLike = async () => {
-    if (liking) return;
-    setLiking(true);
-    setAnimating(true);
-    setTimeout(() => setAnimating(false), 300);
-    try {
-      await onToggleLike(project.id);
-    } catch {
-      toast.error("Couldn't save your heart. Please try again.");
-    } finally {
-      setLiking(false);
-    }
   };
 
   const save = async () => {
@@ -242,22 +228,7 @@ const ProjectDetailModal = ({ project, onClose, onToggleLike, onChanged, initial
             </div>
 
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-border gap-2 flex-wrap">
-              <button
-                onClick={handleLike}
-                disabled={liking}
-                className="flex items-center gap-1.5 group/like"
-                aria-label={project.likedByUser ? "Unlike" : "Like"}
-              >
-                <Heart
-                  size={20}
-                  className={`transition-colors ${animating ? "animate-heart-pop" : ""} ${
-                    project.likedByUser
-                      ? "fill-heart-active text-heart-active"
-                      : "text-muted-foreground group-hover/like:text-heart"
-                  }`}
-                />
-                <span className="text-sm text-muted-foreground">{project.likes}</span>
-              </button>
+              <ProjectReactions project={project} onReact={onReact} />
 
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 {isOwner && (

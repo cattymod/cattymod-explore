@@ -5,7 +5,15 @@ const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive }
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { addProject, getStudioUrl, getProjectEmbedUrl, getJrProjectEmbedUrl, toggleLike, updateProject } from "./projects";
+import {
+  addProject,
+  getStudioUrl,
+  getProjectEmbedUrl,
+  getJrProjectEmbedUrl,
+  recordProjectViewIfSignedIn,
+  toggleReaction,
+  updateProject,
+} from "./projects";
 
 const testStorage = new Map<string, string>();
 const localStorageMock = {
@@ -44,25 +52,38 @@ it("publishes a signed-out project without an owner", async () => {
   }));
 });
 
-it("loves and deloves through the secure toggle using the same visitor identity", async () => {
+it("adds and removes reactions through the database toggle using the same visitor identity", async () => {
   rpc.mockResolvedValueOnce({ data: true, error: null });
   rpc.mockResolvedValueOnce({ data: false, error: null });
-  await toggleLike("project-id");
-  await toggleLike("project-id");
+  await toggleReaction("project-id", "❤️");
+  await toggleReaction("project-id", "❤️");
   const visitorId = localStorage.getItem("cattymod_visitor_id");
   expect(visitorId).toBeTruthy();
-  expect(rpc).toHaveBeenNthCalledWith(1, "toggle_project_like", {
-    p_project_id: "project-id", p_visitor_id: visitorId,
+  expect(rpc).toHaveBeenNthCalledWith(1, "toggle_project_reaction", {
+    p_project_id: "project-id", p_visitor_id: visitorId, p_reaction: "❤️",
   });
-  expect(rpc).toHaveBeenNthCalledWith(2, "toggle_project_like", {
-    p_project_id: "project-id", p_visitor_id: visitorId,
+  expect(rpc).toHaveBeenNthCalledWith(2, "toggle_project_reaction", {
+    p_project_id: "project-id", p_visitor_id: visitorId, p_reaction: "❤️",
   });
   expect(from).not.toHaveBeenCalled();
 });
 
-it("surfaces failed heart saves rather than silently treating them as successful", async () => {
+it("surfaces failed reaction saves rather than silently treating them as successful", async () => {
   rpc.mockResolvedValue({ data: null, error: new Error("Save failed") });
-  await expect(toggleLike("project-id")).rejects.toThrow("Save failed");
+  await expect(toggleReaction("project-id", "👍")).rejects.toThrow("Save failed");
+});
+
+it("does not record project views for signed-out visitors", async () => {
+  getUser.mockResolvedValue({ data: { user: null }, error: null });
+  await expect(recordProjectViewIfSignedIn("project-id")).resolves.toBeNull();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("records project views only through the authenticated view function", async () => {
+  getUser.mockResolvedValue({ data: { user: { id: "user-id" } }, error: null });
+  rpc.mockResolvedValue({ data: 4, error: null });
+  await expect(recordProjectViewIfSignedIn("project-id")).resolves.toBe(4);
+  expect(rpc).toHaveBeenCalledWith("record_project_view", { p_project_id: "project-id" });
 });
 
 it("includes the project title before the project URL when opening Studio", () => {

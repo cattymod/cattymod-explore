@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import RichText from "@/components/RichText";
 import RichTextEditor from "@/components/RichTextEditor";
 
-type Tab = "studios" | "projects" | "about";
+type Tab = "collections" | "projects" | "about";
 
 const ProfilePage = () => {
   const { username } = useParams<{ username: string }>();
@@ -90,7 +90,9 @@ const ProfilePage = () => {
           extensions: x.extensions ?? "",
           thumbnail_url: x.thumbnail_url,
           likes: x.likes,
-          likedByUser: false,
+          reaction: null,
+          reactionCounts: { "❤️": 0, "👍": 0, "🎉": 0, "🤣": 0 },
+          views: x.views ?? 0,
           created_at: x.created_at,
           sb3_url: x.sb3_url ?? "",
           sb3_filename: x.sb3_filename ?? "",
@@ -298,7 +300,7 @@ const ProfilePage = () => {
           {(
             [
               ["projects", "Projects"],
-              ["studios", "My Studios"],
+              ["collections", "My Collections"],
               ["about", "About"],
             ] as [Tab, string][]
           ).map(([k, label]) => (
@@ -340,7 +342,7 @@ const ProfilePage = () => {
                       <h3 className="font-heading font-bold text-sm truncate text-card-foreground">
                         {p.name}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-1">{p.likes} ❤</p>
+                      <p className="text-xs text-muted-foreground mt-1">{p.likes} reactions</p>
                     </div>
                   </Link>
                 ))}
@@ -348,9 +350,9 @@ const ProfilePage = () => {
             )
           )}
 
-          {tab === "studios" && (
+          {tab === "collections" && (
             collections.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12">No studios yet.</p>
+              <p className="text-muted-foreground text-center py-12">No collections yet.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {collections.map((c) => (
