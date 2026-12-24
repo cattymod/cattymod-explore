@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import RichText from "@/components/RichText";
 import RichTextEditor from "@/components/RichTextEditor";
 
-type Tab = "studios" | "projects" | "about";
+type Tab = "collections" | "projects" | "about";
 
 const ProfilePage = () => {
   const { username } = useParams<{ username: string }>();
@@ -298,7 +298,7 @@ const ProfilePage = () => {
           {(
             [
               ["projects", "Projects"],
-              ["studios", "My Studios"],
+              ["collections", "Collections"],
               ["about", "About"],
             ] as [Tab, string][]
           ).map(([k, label]) => (
@@ -348,9 +348,9 @@ const ProfilePage = () => {
             )
           )}
 
-          {tab === "studios" && (
+          {tab === "collections" && (
             collections.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12">No studios yet.</p>
+              <p className="text-muted-foreground text-center py-12">No collections yet.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {collections.map((c) => (

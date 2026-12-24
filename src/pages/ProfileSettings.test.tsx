@@ -2,11 +2,11 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
-const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
+const { invoke, updateMyProfile } = vi.hoisted(() => ({ invoke: vi.fn(), updateMyProfile: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "test-user" }, loading: false }) }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke } } }));
-vi.mock("@/lib/profiles", () => ({ DEFAULT_AVATAR: "/default-thumbnail.png", getMyProfile: async () => ({ id: "test-profile", username: "TestUser", theme: "light" }), validateUsername: () => null }));
+vi.mock("@/lib/profiles", () => ({ DEFAULT_AVATAR: "/default-thumbnail.png", getMyProfile: async () => ({ id: "test-profile", username: "TestUser", theme: "light", accent_color: false }), updateMyProfile, validateUsername: () => null }));
 import ProfileSettings from "./ProfileSettings";
 beforeEach(() => vi.clearAllMocks());
 function openSettings() { render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><ProfileSettings /></MemoryRouter></QueryClientProvider>); }
@@ -29,4 +29,11 @@ it("cancelling keeps the account and never invokes deletion", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Keep my account" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(invoke).not.toHaveBeenCalled();
+});
+it("keeps Accent Color off by default and saves when enabled", async () => {
+  openSettings();
+  const switchControl = await screen.findByRole("switch", { name: "Accent Color" });
+  expect(switchControl).toHaveAttribute("aria-checked", "false");
+  fireEvent.click(switchControl);
+  await waitFor(() => expect(updateMyProfile).toHaveBeenCalledWith({ accent_color: true }));
 });
