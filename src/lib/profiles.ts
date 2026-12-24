@@ -9,6 +9,7 @@ export interface Profile {
   bio: string | null;
   created_at: string;
   theme?: "light" | "dark";
+  accent_color?: boolean;
 }
 
 export const DEFAULT_AVATAR = "/default-thumbnail.png";
@@ -98,6 +99,7 @@ export async function setUsername(name: string): Promise<void> {
 
 export async function updateMyProfile(patch: {
   theme?: "light" | "dark";
+  accent_color?: boolean;
   display_name?: string;
   bio?: string;
   avatar_url?: string;
